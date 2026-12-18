@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Mockup · Redline OPS (ตัวอย่างหน้าตาก่อนลงมือทำจริง)</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+:root{
+  --red:#c8102e;--red-700:#a1121b;--red-800:#8f0a20;--red-950:#4a0510;--red-50:#fdeeef;--red-25:#fdf6f6;
+  --ink:#1b1416;--ink-2:#4a3d41;--mute:#76686c;--line:#e4d0d4;--bg:#f3eaec;--card:#fff;
+  --good:#0b6b49;--good-bg:#e4f4ec;--amber:#b86e00;--amber-bg:#fff4e0;
+  --shadow:0 1px 3px rgba(80,10,20,.08),0 12px 32px rgba(80,10,20,.11);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Sarabun,system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:15px}
+button,select,input{font:inherit}
+.mock-label{max-width:1280px;margin:34px auto 10px;padding:0 20px;display:flex;align-items:center;gap:12px}
+.mock-label b{background:#1b1416;color:#fff;border-radius:999px;padding:4px 14px;font-size:14px}
+.mock-label span{color:var(--mute);font-size:14px}
+.screen{max-width:1280px;margin:0 auto 10px;padding:0 20px}
+.note{max-width:1280px;margin:0 auto;padding:0 20px}
+.note ul{background:#fff;border:1px dashed #c9a2aa;border-radius:18px;padding:14px 18px 14px 36px;color:var(--ink-2);font-size:14px;line-height:1.7}
+.note li b{color:var(--red-700)}
+.cut{color:#8a5a00}
+
+/* ---------- global nav ---------- */
+.hero{position:relative;overflow:hidden;border-radius:32px;color:#fff;padding:22px 28px 30px;
+  background:linear-gradient(135deg,var(--red-950) 0%,var(--red-800) 48%,var(--red) 100%)}
+.hero::before{content:"";position:absolute;right:-140px;top:-220px;width:560px;height:560px;border-radius:999px;background:rgba(255,255,255,.07)}
+.hero>*{position:relative}
+.topbar{display:flex;align-items:center;gap:18px}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:50px;height:50px;border-radius:16px;background:#fff;color:var(--red-800);display:grid;place-items:center;font-weight:800;font-size:18px}
+.brand strong{display:block;font-size:16px}
+.brand small{opacity:.8;font-size:12.5px}
+.nav{margin-left:auto;display:flex;gap:4px;padding:5px;border-radius:999px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18)}
+.nav a{display:flex;align-items:center;gap:7px;padding:9px 16px;border-radius:999px;color:#fff;text-decoration:none;font-weight:600;font-size:14.5px;white-space:nowrap}
+.nav a svg{width:17px;height:17px}
+.nav a.on{background:#fff;color:var(--red-800);box-shadow:0 4px 14px rgba(0,0,0,.18)}
+.icon-btn{width:42px;height:42px;border-radius:999px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.1);color:#fff;display:grid;place-items:center;cursor:pointer}
+.icon-btn svg{width:18px;height:18px}
+.admin-btn{display:flex;align-items:center;gap:7px;height:42px;padding:0 16px;border-radius:999px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.1);color:#fff;font-weight:600;font-size:14px;cursor:pointer}
+.admin-btn svg{width:16px;height:16px}
+svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+.hero-row{display:grid;grid-template-columns:1fr 430px;gap:30px;margin-top:34px;align-items:end}
+.kicker{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;background:rgba(255,255,255,.13);font-size:13px;font-weight:600}
+.kicker::before{content:"";width:8px;height:8px;border-radius:9px;background:#fff}
+h1{font-size:42px;line-height:1.2;margin:14px 0 10px;font-weight:800}
+.sub{opacity:.85;font-size:16px}
+
+/* filter: new */
+.filter{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);border-radius:26px;padding:16px;backdrop-filter:blur(6px)}
+.seg{display:flex;background:rgba(0,0,0,.18);border-radius:999px;padding:4px}
+.seg button{flex:1;border:0;background:none;color:#fff;padding:8px;border-radius:999px;font-weight:600;cursor:pointer}
+.seg button.on{background:#fff;color:var(--red-800)}
+.stepper{display:flex;align-items:center;gap:8px;margin-top:12px}
+.stepper button{width:40px;height:44px;border-radius:14px;border:0;background:rgba(255,255,255,.16);color:#fff;font-size:18px;cursor:pointer}
+.stepper .val{flex:1;height:44px;border-radius:14px;background:#fff;color:var(--ink);display:flex;align-items:center;justify-content:center;gap:8px;font-weight:700;font-size:16px}
+.stepper .val svg{width:16px;height:16px;color:var(--red)}
+.quick{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.quick button{border:1px solid rgba(255,255,255,.3);background:none;color:#fff;border-radius:999px;padding:5px 12px;font-size:13px;cursor:pointer}
+.quick button.on{background:rgba(255,255,255,.95);color:var(--red-800);border-color:transparent;font-weight:700}
+.frow{display:flex;gap:8px;margin-top:12px;align-items:center}
+.export{flex:1;height:42px;border-radius:14px;border:0;background:#1b1416;color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer}
+.export svg{width:16px;height:16px}
+.src{font-size:12.5px;padding:6px 12px;border-radius:999px;background:var(--good-bg);color:var(--good);font-weight:700;white-space:nowrap}
+.auto{font-size:12.5px;opacity:.8;margin-top:8px}
+
+/* cards */
+.card{background:#fff;border-radius:28px;box-shadow:var(--shadow);padding:22px 24px;margin-top:16px}
+.card-head{display:flex;align-items:flex-start;gap:12px}
+.card-head h2{font-size:19px}
+.card-head p{color:var(--mute);font-size:13.5px}
+.card-head .right{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.pill{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;border-radius:999px;border:1px solid #dcc4c9;background:#fff;color:var(--ink-2);font-weight:600;font-size:13.5px;cursor:pointer;white-space:nowrap}
+.pill svg{width:15px;height:15px}
+.pill.red{background:var(--red);border-color:var(--red);color:#fff}
+.pill.dark{background:#1b1416;border-color:#1b1416;color:#fff}
+.pill.green{background:#0f7a52;border-color:#0f7a52;color:#fff}
+.pill.on{background:var(--red-50);border-color:var(--red);color:var(--red-700)}
+.q{width:34px;height:34px;border-radius:999px;border:1px solid #e3b7bf;color:var(--red);display:grid;place-items:center;font-weight:800}
+.ghost-block{height:120px;border-radius:20px;background:repeating-linear-gradient(135deg,#faf3f4 0 12px,#f5eaec 12px 24px);display:grid;place-items:center;color:#a8939a;font-size:14px;margin-top:14px}
+
+/* summary row (index) */
+.sumrow{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:16px}
+.sumrow .card{margin:0;padding:18px 20px}
+.sumrow span{color:var(--mute);font-size:13px}
+.sumrow strong{display:block;font-size:26px;font-weight:800}
+
+/* collapsible */
+.chev{width:38px;height:38px;border-radius:999px;background:var(--red-50);color:var(--red);display:grid;place-items:center;border:0;cursor:pointer;transition:transform .25s}
+.chev svg{width:18px;height:18px}
+.collapsed .chev{transform:rotate(-90deg)}
+.peek{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.peek div{flex:1;min-width:200px;border-radius:18px;background:var(--red-25);border:1px solid var(--line);padding:12px 16px}
+.peek small{color:var(--mute)}
+.peek b{display:block;font-size:17px}
+.peek b em{font-style:normal;font-size:13px;color:var(--red-700);margin-left:6px}
+.tbl-mini{width:100%;border-collapse:separate;border-spacing:0;margin-top:14px;font-size:14px;border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.tbl-mini th{background:#fdf3f3;color:var(--ink-2);padding:10px;text-align:right;font-weight:700}
+.tbl-mini th:first-child,.tbl-mini td:first-child{text-align:left}
+.tbl-mini td{padding:10px;border-top:1px solid #f1e3e6;text-align:right}
+.order{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:#fff;background:var(--red);border-radius:999px;padding:3px 10px;margin-right:10px}
+.moved{outline:3px dashed #f0b44c;outline-offset:4px}
+
+/* LOS */
+.month-strip{display:flex;gap:6px;margin-top:18px;overflow:hidden}
+.month-strip button{flex:1;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;border-radius:16px;padding:8px 4px;font-size:13px;cursor:pointer;line-height:1.3}
+.month-strip button small{display:block;opacity:.7;font-size:11px}
+.month-strip button.on{background:#fff;color:var(--red-800);font-weight:800}
+.month-strip button.empty{opacity:.45}
+.kpi-grid{display:grid;grid-template-columns:260px repeat(3,1fr);gap:10px;margin-top:16px}
+.kpi-grid .lbl{display:flex;align-items:center;gap:12px;padding:6px 4px}
+.kpi-grid .lbl i{width:42px;height:42px;border-radius:14px;background:var(--red-50);color:var(--red);display:grid;place-items:center}
+.kpi-grid .lbl i svg{width:20px;height:20px}
+.kpi-grid .lbl b{display:block;font-size:15px}
+.kpi-grid .lbl small{color:var(--mute);font-size:12px}
+.tile{border-radius:18px;padding:10px 16px}
+.tile small{font-size:12px;opacity:.85}
+.tile b{display:block;font-size:30px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
+.t1{background:linear-gradient(135deg,var(--red-800),var(--red));color:#fff}
+.t2{background:#f07272;color:#fff}
+.t3{background:#f4f1f1;color:var(--ink)}
+.tile .badge{float:right;font-size:11px;font-weight:700;background:rgba(255,255,255,.25);padding:2px 8px;border-radius:999px;margin-top:2px}
+.t3 .badge{background:var(--good-bg);color:var(--good)}
+.dist{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.dist>div{background:var(--red-25);border:1px solid var(--line);border-radius:20px;padding:12px 18px}
+.dist h4{font-size:14px;color:var(--red-700);display:flex;gap:8px;align-items:center}
+.dist .r{display:flex;gap:30px;margin-top:4px}
+.dist .r small{display:block;color:var(--mute);font-size:12px}
+.dist .r b{font-size:22px;color:var(--red-700);font-variant-numeric:tabular-nums}
+.dist .r div:last-child b{color:var(--ink)}
+
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.plan{display:grid;grid-template-columns:240px 1fr;gap:14px;margin-top:14px}
+.plan .big{background:linear-gradient(135deg,var(--red-800),var(--red));color:#fff;border-radius:20px;padding:14px 18px}
+.plan .big small{opacity:.85;font-size:12.5px}
+.plan .big b{display:block;font-size:26px}
+.plan .soft{background:var(--red-50);border-radius:20px;padding:14px 18px;margin-top:10px}
+.plan .soft b{font-size:26px;color:var(--red-700)}
+.freq{width:100%;border-collapse:separate;border-spacing:0;border:1px solid var(--red);border-radius:18px;overflow:hidden;font-size:14px;text-align:center}
+.freq th{background:var(--red-700);color:#fff;padding:9px}
+.freq td{padding:7px;border-top:1px solid #f1dfe1}
+.freq tr:nth-child(even) td{background:var(--red-25)}
+.freq td.hot{color:var(--red);font-weight:800}
+.mini-tabs{display:flex;gap:6px}
+
+.chart{position:relative;height:210px;margin-top:16px;padding-left:28px;border-bottom:1px solid var(--line)}
+.chart .ax{position:absolute;left:0;font-size:11px;color:var(--mute)}
+.chart .bars{position:absolute;left:30px;right:0;top:0;bottom:0;display:flex;align-items:flex-end;justify-content:space-around}
+.chart .g{display:flex;gap:3px;align-items:flex-end;height:100%;position:relative}
+.chart .g i{display:block;width:12px;border-radius:5px 5px 0 0;background:var(--red)}
+.chart .g i.w{background:#f4a4ad}
+.chart .g span{position:absolute;bottom:-20px;left:50%;transform:translateX(-50%);font-size:10.5px;color:var(--mute);white-space:nowrap}
+.chart .line95{position:absolute;left:30px;right:0;border-top:2px dashed #1b1416}
+.chart .line95 em{position:absolute;right:0;top:-18px;font-size:11px;font-style:normal;font-weight:700}
+.legend{display:flex;gap:16px;font-size:12.5px;color:var(--ink-2);margin-top:30px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:4px;background:var(--red);margin-right:6px;vertical-align:-1px}
+
+/* PPT exact table */
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;align-items:center}
+.search{flex:1;min-width:220px;height:38px;border-radius:999px;border:1px solid #dcc4c9;padding:0 16px 0 38px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%2376686c' stroke-width='2'%3E%3Ccircle cx='7' cy='7' r='5'/%3E%3Cpath d='M11 11l4 4'/%3E%3C/svg%3E") no-repeat 14px 50%}
+.chipf{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.chipf button{height:32px;padding:0 13px;border-radius:999px;border:1px solid #dcc4c9;background:#fff;color:var(--ink-2);font-size:13px;font-weight:600;cursor:pointer}
+.chipf button.on{background:var(--red);border-color:var(--red);color:#fff}
+.chipf button em{font-style:normal;font-size:11px;background:rgba(0,0,0,.08);border-radius:999px;padding:1px 7px;margin-left:5px}
+.chipf button.on em{background:rgba(255,255,255,.25)}
+.chipf .sep{width:1px;background:var(--line);margin:0 4px}
+.ppt-wrap{margin-top:14px;border:2px solid var(--red-700);border-radius:16px;overflow:hidden}
+.ppt{width:100%;border-collapse:collapse;font-size:12.5px}
+.ppt th{background:var(--red-700);color:#fff;font-weight:700;padding:8px 6px;border-right:1px solid rgba(255,255,255,.25);line-height:1.3}
+.ppt td{border-right:1px solid #e8d3d7;border-top:1px solid #e8d3d7;padding:8px 6px;text-align:center;vertical-align:middle}
+.ppt td.cause{text-align:left;line-height:1.55;width:42%}
+.ppt td.cause u{color:var(--red-700);font-weight:700}
+.ppt td.cause .lst{color:var(--red-700)}
+.ppt td.n{font-weight:800}
+.ppt td.n.red{color:var(--red)}
+.ppt tr.sum td{background:var(--red-50);font-weight:800}
+.ppt.edit th{outline:1px dashed #ffd27a;outline-offset:-4px;cursor:text}
+.ppt.edit td{cursor:text}
+.ppt.edit td:hover{background:#fffbe9}
+.row-act{display:flex;gap:4px;justify-content:center}
+.row-act b{width:24px;height:24px;border-radius:8px;display:grid;place-items:center;background:var(--red-50);color:var(--red);font-size:13px}
+.edit-hint{display:flex;align-items:center;gap:10px;background:var(--amber-bg);color:var(--amber);border-radius:14px;padding:8px 14px;font-size:13px;font-weight:600;margin-top:12px}
+.add-row{display:flex;align-items:center;justify-content:center;gap:8px;border:2px dashed #e3b7bf;border-radius:14px;color:var(--red);padding:10px;margin-top:10px;font-weight:700;cursor:pointer}
+
+/* admin */
+.admin{display:grid;grid-template-columns:380px 1fr;gap:16px;margin-top:0}
+.login{background:#fff;border-radius:28px;box-shadow:var(--shadow);padding:28px;text-align:center}
+.login .lock{width:64px;height:64px;border-radius:22px;margin:0 auto 12px;background:linear-gradient(135deg,var(--red-800),var(--red));color:#fff;display:grid;place-items:center}
+.login .lock svg{width:28px;height:28px}
+.login h3{font-size:20px}
+.login p{color:var(--mute);font-size:13.5px;margin-bottom:16px}
+.inp{display:block;text-align:left;margin-top:10px}
+.inp span{font-size:13px;font-weight:700;color:var(--ink-2)}
+.inp input,.inp select{width:100%;height:44px;border-radius:14px;border:1px solid #dcc4c9;padding:0 14px;margin-top:4px;background:#fff}
+.login .go{width:100%;height:46px;border-radius:14px;border:0;background:var(--red);color:#fff;font-weight:800;margin-top:16px}
+.steps{display:flex;gap:8px;margin-top:14px}
+.steps div{flex:1;border-radius:16px;padding:10px 12px;background:#f7eff0;color:var(--mute);font-size:13px;font-weight:600}
+.steps div b{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:999px;background:#fff;margin-right:6px;font-size:12px}
+.steps div.on{background:var(--red);color:#fff}
+.steps div.on b{color:var(--red)}
+.steps div.done{background:var(--good-bg);color:var(--good)}
+.form-grid{display:grid;grid-template-columns:200px repeat(3,1fr);gap:8px 12px;margin-top:16px;align-items:center}
+.form-grid .h{font-size:12.5px;font-weight:800;color:var(--mute);text-align:center}
+.form-grid .k{font-weight:700;font-size:14px}
+.form-grid input{height:40px;border-radius:12px;border:1px solid #dcc4c9;padding:0 12px;text-align:right;width:100%}
+.form-grid input.auto{background:#f6f0f1;color:var(--mute)}
+.form-grid input.warn{border-color:#f0b44c;background:#fffbef}
+.tabs2{display:flex;gap:6px;background:#f6eef0;border-radius:999px;padding:4px;width:max-content}
+.tabs2 button{border:0;background:none;border-radius:999px;padding:8px 16px;font-weight:700;color:var(--ink-2)}
+.tabs2 button.on{background:#fff;color:var(--red-700);box-shadow:0 2px 8px rgba(80,10,20,.12)}
+.drop{margin-top:14px;border:2px dashed #e3b7bf;border-radius:22px;padding:22px;text-align:center;color:var(--ink-2);background:var(--red-25)}
+.drop svg{width:34px;height:34px;color:var(--red)}
+.commit{display:flex;align-items:center;gap:12px;margin-top:16px;padding:14px 16px;border-radius:18px;background:#1b1416;color:#fff}
+.commit code{background:rgba(255,255,255,.12);border-radius:8px;padding:2px 8px;font-size:12.5px}
+.commit .pill{margin-left:auto}
+.warnline{font-size:12.5px;color:var(--amber);margin-top:6px}
+.count{font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+
+<div class="mock-label" style="margin-top:20px"><b>MOCKUP</b><span>ตัวอย่างหน้าตาเท่านั้น ยังไม่ได้แก้หน้าเว็บจริง · กด F5 เพื่อดูตัวเลขวิ่ง</span></div>
+
+<!-- ================= 1. NAV + FILTER (index) ================= -->
+<div class="mock-label" id="s1"><b>1</b><span>หน้าประสิทธิภาพการเดินรถ · เมนูใหม่ + ตัวเลือกเดือนแบบใหม่</span></div>
+<div class="screen">
+  <header class="hero">
+    <nav class="topbar">
+      <div class="brand"><div class="logo">OPS</div><div><strong>บริษัท รถไฟฟ้า ร.ฟ.ท. จำกัด</strong><small>ฝ่ายควบคุมการเดินรถ · ส่วนวางแผนและวิเคราะห์ฯ</small></div></div>
+      <div class="nav">
+        <a class="on" href="#s1"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>ประสิทธิภาพการเดินรถ</a>
+        <a href="#s2"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15 9h-4.5a1.5 1.5 0 0 0 0 3h3a1.5 1.5 0 0 1 0 3H9M12 7v2M12 15v2"/></svg>ต้นทุนการเดินรถ</a>
+        <a href="#s3"><svg viewBox="0 0 24 24"><path d="M9 4h6l1 2h3v15H5V6h3z"/><path d="M9 12l2 2 4-4"/></svg>รายงาน LOS ตรวจการจ้าง</a>
+      </div>
+      <button class="admin-btn"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="3"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>จัดการข้อมูล</button>
+      <button class="icon-btn"><svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+    </nav>
+    <div class="hero-row">
+      <div>
+        <span class="kicker">Monthly Performance Report</span>
+        <h1>ภาพรวมประสิทธิภาพการเดินรถ<br/>ระบบรถไฟฟ้าชานเมืองสายสีแดง</h1>
+        <p class="sub">สรุปค่าดัชนีการให้บริการ แยกสายเหนือ สายตะวันตก และรวมทั้ง 2 สาย</p>
+      </div>
+      <aside class="filter">
+        <div class="seg"><button class="on">รายเดือน</button><button>ช่วงเดือน</button><button>รายปีงบ</button><button>ทั้งหมด</button></div>
+        <div class="stepper">
+          <button>‹</button>
+          <div class="val"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>พฤศจิกายน 2569</div>
+          <button>›</button>
+        </div>
+        <div class="quick"><button class="on">เดือนล่าสุด</button><button>3 เดือนล่าสุด</button><button>ปีงบ 2570</button><button>ปีงบ 2569</button></div>
+        <div class="frow">
+          <button class="export"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>นำออก ▾ <small style="opacity:.6;font-weight:500">PDF · Excel</small></button>
+          <span class="src">Excel · 64 เดือน</span>
+        </div>
+        <p class="auto">✓ เปลี่ยนแล้วแสดงผลทันที ไม่ต้องกดปุ่ม "แสดงผล"</p>
+      </aside>
+    </div>
+  </header>
+  <div class="sumrow">
+    <div class="card"><span>ความตรงต่อเวลา (10 นาที) รวม</span><strong class="count" data-to="99.00" data-dec="2">99.00%</strong></div>
+    <div class="card"><span>ความน่าเชื่อถือ รวม</span><strong class="count" data-to="99.00" data-dec="2">99.00%</strong></div>
+    <div class="card"><span>เที่ยววิ่งที่ให้บริการ</span><strong class="count" data-to="8732">8,732</strong></div>
+    <div class="card"><span>ระยะทาง (กม.)</span><strong class="count" data-to="168514">168,514</strong></div>
+  </div>
+  <div class="ghost-block">กราฟ / ตาราง ทั้งหมดของหน้านี้ คงไว้เหมือนเดิม ไม่แก้</div>
+</div>
+<div class="note"><ul>
+  <li><b>เมนูหลักแบบแถบเดียว</b> 3 หน้า (ประสิทธิภาพ · ต้นทุน · รายงาน LOS) อยู่บนทุกหน้า ตำแหน่งเดิม และ<b>ติดหัวจอ (sticky)</b> แบบย่อเมื่อเลื่อนลง</li>
+  <li><b>เลือกเดือนด้วยปุ่ม ‹ ›</b> + ปุ่มลัด (เดือนล่าสุด / 3 เดือน / ปีงบ) ส่วนโหมด "ช่วงเดือน" จะโผล่ช่องเดือนเริ่ม–สิ้นสุดเหมือนเดิม</li>
+  <li><b>ปุ่ม "จัดการข้อมูล"</b> (มีกุญแจ) เข้าหน้าเพิ่ม/แก้ข้อมูล ต้องใส่ User / Password ก่อน (ดูข้อ 4)</li>
+  <li class="cut">✂ ตัดออก (เสนอ): ปุ่ม "แสดงผล Dashboard" → เปลี่ยนเป็นแสดงผลทันที · กล่อง "ช่วงข้อมูลที่แสดง" ซ้ำ 2 ที่ → เหลือที่เดียว · ปุ่ม PDF/Excel 2 ปุ่ม → รวมเป็นปุ่ม "นำออก ▾" · ข้อความอธิบายยาวใต้กล่อง → ย้ายไปไว้ในปุ่ม "?"</li>
+  <li><b>ตัวเลขวิ่ง</b> ตอนเปิดหน้า / รีเฟรช / สลับเมนู: วิ่งเร็วแล้วค่อย ๆ ช้าลงจนหยุดที่ค่าจริง (~1.2 วินาที) ใช้กับ KPI ทุกการ์ดทั้ง 3 หน้า</li>
+</ul></div>
+
+<!-- ================= 2. COST ================= -->
+<div class="mock-label" id="s2"><b>2</b><span>หน้าต้นทุนการเดินรถ · ย้ายตาราง + พับการ์ดเจาะลึกได้</span></div>
+<div class="screen">
+  <div class="card" style="padding:14px 20px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+    <b>ปีงบประมาณ</b><span class="pill">2565</span><span style="color:var(--mute)">ถึง</span><span class="pill">2569</span>
+    <span class="pill on">ทุกปี</span><span class="pill">ปีล่าสุด</span>
+    <span style="margin-left:auto" class="pill dark">นำออก ▾</span>
+  </div>
+  <div class="ghost-block" style="height:70px">KPI ด้านบน คงเดิม</div>
+
+  <section class="card moved">
+    <div class="card-head"><div><span class="order">ย้ายขึ้นมา</span><h2 style="display:inline">ตารางสรุปรายปีงบประมาณ</h2><p>หน่วยอยู่ใต้ชื่อคอลัมน์ · ส่งออก Excel เป็นบาทเต็ม</p></div>
+      <div class="right"><span class="pill">โหลดรูป PNG</span><span class="pill">ปรับแต่งตาราง</span><span class="q">?</span></div></div>
+    <table class="tbl-mini">
+      <tr><th>ปีงบ</th><th>ต้นทุนรวม<br/><small>ล้านบาท</small></th><th>บุคลากร</th><th>พลังงาน</th><th>ซ่อมบำรุง</th><th>อื่น ๆ</th><th>ต้นทุน/ตู้-กม.</th></tr>
+      <tr><td>2565</td><td>720.27</td><td>305.16</td><td>127.27</td><td>82.59</td><td>205.24</td><td>85.66</td></tr>
+      <tr><td>…</td><td>…</td><td>…</td><td>…</td><td>…</td><td>…</td><td>…</td></tr>
+      <tr><td><b>2569</b></td><td><b>986.xx</b></td><td>397.96</td><td>…</td><td>…</td><td>…</td><td>…</td></tr>
+    </table>
+  </section>
+
+  <section class="card">
+    <div class="card-head"><div><h2>ต้นทุนรวมรายปีงบประมาณ</h2><p>ผลรวมต้นทุน 4 หมวด หน่วย ล้านบาท</p></div><div class="right"><span class="pill">ปรับแต่งกราฟ</span><span class="q">?</span></div></div>
+    <div class="ghost-block">กราฟเดิม ไม่แก้</div>
+  </section>
+
+  <div class="ghost-block" style="height:60px">การ์ดอื่น ๆ คงลำดับเดิม</div>
+
+  <section class="card collapsed" id="drill">
+    <div class="card-head">
+      <button class="chev" onclick="this.closest('.card').classList.toggle('collapsed')"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+      <div><h2>เจาะลึกรายการต้นทุน</h2><p>รายการที่ใช้เงินมากที่สุด และรายการที่เปลี่ยนแปลงมากที่สุด · <b style="color:var(--red)">กดเพื่อขยาย</b></p></div>
+      <div class="right"><span class="pill">ปีงบ 2569 ▾</span><span class="q">?</span></div>
+    </div>
+    <div class="peek">
+      <div><small>ใช้เงินมากสุด</small><b>ค่าใช้จ่ายด้านบุคลากร <em>397.96 ล้าน</em></b></div>
+      <div><small>เพิ่มขึ้นมากสุด</small><b>ซ่อมบำรุง (งานจ้าง) <em>+95.97 ล้าน</em></b></div>
+      <div><small>ลดลงมากสุด</small><b>ซ่อมบำรุง (งานซื้อ) <em style="color:var(--good)">−26.2%</em></b></div>
+    </div>
+  </section>
+</div>
+<div class="note"><ul>
+  <li><b>ตารางสรุปรายปีงบประมาณ</b> ย้ายจากล่างสุด ขึ้นไปอยู่เหนือการ์ด "ต้นทุนรวมรายปีงบประมาณ" (กรอบเหลืองในภาพ)</li>
+  <li><b>เจาะลึกรายการต้นทุน พับเก็บได้</b> กดปุ่ม ˅ หรือหัวการ์ด ตอนพับยังเห็นสรุป 3 บรรทัด (ใช้มากสุด / เพิ่มมากสุด / ลดมากสุด) · จำสถานะพับ/ขยายไว้ในเครื่อง · <i>ลองกดปุ่ม ˅ ในไฟล์นี้ได้</i></li>
+  <li>เปลี่ยนลิงก์ "← กลับหน้า Dashboard" เป็นเมนูแถบเดียวแบบข้อ 1 · กราฟ/ตารางอื่นไม่แตะ</li>
+</ul></div>
+
+<!-- ================= 3. LOS ================= -->
+<div class="mock-label" id="s3"><b>3</b><span>หน้าใหม่ · รายงาน LOS ตรวจการจ้าง (10 นาที) รายเดือน</span></div>
+<div class="screen">
+  <header class="hero">
+    <nav class="topbar">
+      <div class="brand"><div class="logo">OPS</div><div><strong>บริษัท รถไฟฟ้า ร.ฟ.ท. จำกัด</strong><small>ฝ่ายควบคุมการเดินรถ</small></div></div>
+      <div class="nav">
+        <a href="#s1"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>ประสิทธิภาพการเดินรถ</a>
+        <a href="#s2"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15 9h-4.5a1.5 1.5 0 0 0 0 3h3a1.5 1.5 0 0 1 0 3H9"/></svg>ต้นทุนการเดินรถ</a>
+        <a class="on" href="#s3"><svg viewBox="0 0 24 24"><path d="M9 4h6l1 2h3v15H5V6h3z"/><path d="M9 12l2 2 4-4"/></svg>รายงาน LOS ตรวจการจ้าง</a>
+      </div>
+      <button class="admin-btn"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="3"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>จัดการข้อมูล</button>
+      <button class="icon-btn"><svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+    </nav>
+    <div style="display:flex;align-items:flex-end;gap:20px;margin-top:28px">
+      <div>
+        <span class="kicker">LOS · ตรวจการจ้าง (ล่าช้าไม่เกิน 10 นาที)</span>
+        <h1 style="font-size:36px">ระดับการให้บริการระบบรถไฟฟ้าชานเมืองสายสีแดง</h1>
+        <p class="sub">เดือนพฤศจิกายน 2569 (1 – 30 พ.ย. 69)</p>
+      </div>
+      <div style="margin-left:auto;display:flex;gap:8px">
+        <button class="pill" style="height:44px">ดาวน์โหลดทั้งรายงาน .pptx</button>
+      </div>
+    </div>
+    <div class="month-strip">
+      <button><small>2569</small>มิ.ย.</button><button><small>2569</small>ก.ค.</button><button><small>2569</small>ส.ค.</button><button><small>2569</small>ก.ย.</button><button><small>2569</small>ต.ค.</button><button class="on"><small>2569</small>พ.ย.</button><button class="empty"><small>2569</small>ธ.ค.</button>
+    </div>
+  </header>
+
+  <section class="card">
+    <div class="card-head"><div><h2>ระดับการให้บริการ</h2><p>เทียบเกณฑ์สัญญาจ้าง 95%</p></div><div class="right"><span class="pill">โหลดรูป PNG</span><span class="q">?</span></div></div>
+    <div class="kpi-grid">
+      <div class="lbl"><i><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M5 4 3 6M19 4l2 2"/></svg></i><div><b>ความตรงต่อเวลา</b><small>ขบวนรถล่าช้าไม่เกิน 10 นาที</small></div></div>
+      <div class="tile t1"><small>สายเหนือ</small><span class="badge">≥95 ✓</span><b class="count" data-to="98.35" data-dec="2" data-suf="%">98.35%</b></div>
+      <div class="tile t2"><small>สายตะวันตก</small><span class="badge">≥95 ✓</span><b class="count" data-to="100" data-suf="%">100%</b></div>
+      <div class="tile t3"><small>ทั้งสองสาย</small><span class="badge">≥95 ✓</span><b class="count" data-to="99" data-suf="%">99%</b></div>
+
+      <div class="lbl"><i><svg viewBox="0 0 24 24"><path d="M12 21s-7-4.5-7-11a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 6.5-7 11-7 11z"/></svg></i><div><b>ความน่าเชื่อถือ</b><small>ตามจำนวนเที่ยวที่ให้บริการจริง</small></div></div>
+      <div class="tile t1"><small>สายเหนือ</small><b class="count" data-to="98.35" data-dec="2" data-suf="%">98.35%</b></div>
+      <div class="tile t2"><small>สายตะวันตก</small><b class="count" data-to="100" data-suf="%">100%</b></div>
+      <div class="tile t3"><small>ทั้งสองสาย</small><b class="count" data-to="99" data-suf="%">99%</b></div>
+
+      <div class="lbl"><i><svg viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="14" rx="3"/><path d="M6 11h12M9 21l-2 0M15 21h2M9 17l-2 4M15 17l2 4"/></svg></i><div><b>ความพร้อมของขบวนรถ</b><small>ตามจำนวนขบวนที่ให้บริการจริง</small></div></div>
+      <div class="tile t1"><small>สายเหนือ</small><b class="count" data-to="100" data-suf="%">100%</b></div>
+      <div class="tile t2"><small>สายตะวันตก</small><b class="count" data-to="100" data-suf="%">100%</b></div>
+      <div class="tile t3"><small>ทั้งสองสาย</small><b class="count" data-to="100" data-suf="%">100%</b></div>
+
+      <div class="lbl"><i><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></i><div><b>การยกเลิกเที่ยววิ่ง</b><small>เที่ยว</small></div></div>
+      <div class="tile t1"><small>สายเหนือ</small><b class="count" data-to="88">88</b></div>
+      <div class="tile t2"><small>สายตะวันตก</small><b class="count" data-to="0">0</b></div>
+      <div class="tile t3"><small>ทั้งสองสาย</small><b class="count" data-to="88">88</b></div>
+    </div>
+    <div class="dist">
+      <div><h4>ระยะทางที่วิ่งให้บริการ (กิโลเมตร)</h4><div class="r"><div><small>สายเหนือ</small><b class="count" data-to="117918">117,918</b></div><div><small>สายตะวันตก</small><b class="count" data-to="50596">50,596</b></div><div><small>ทั้งสองสาย</small><b class="count" data-to="168514">168,514</b></div></div></div>
+      <div><h4>จำนวนเที่ยวที่ให้บริการ (เที่ยว)</h4><div class="r"><div><small>สายเหนือ</small><b class="count" data-to="5252">5,252</b></div><div><small>สายตะวันตก</small><b class="count" data-to="3480">3,480</b></div><div><small>ทั้งสองสาย</small><b class="count" data-to="8732">8,732</b></div></div></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-head"><div><h2>แผนการเดินรถและตารางความถี่</h2><p>เวลาเดินทาง · จำนวนขบวน · ความถี่ตามช่วงเวลา</p></div>
+      <div class="right"><div class="tabs2"><button class="on">สายเหนือ</button><button>สายตะวันตก</button></div></div></div>
+    <div class="plan">
+      <div>
+        <div class="big"><small>เวลาให้บริการ</small><b>5:00 – 0:00 น.</b><small>ใช้เวลาเดินทาง 24 นาที · 10 ขบวน</small></div>
+        <div class="soft"><small style="color:var(--mute)">จันทร์–อาทิตย์ จำนวน</small><br/><b>178</b> เที่ยว/วัน</div>
+      </div>
+      <table class="freq"><tr><th>ช่วงเวลาเดินรถ</th><th>ความถี่ (นาที)</th></tr>
+        <tr><td>5:00 – 7:00</td><td>15</td></tr><tr><td>7:00 – 9:30</td><td class="hot">10</td></tr><tr><td>9:30 – 17:00</td><td>15</td></tr><tr><td>17:00 – 19:30</td><td class="hot">10</td></tr><tr><td>19:30 – 0:00</td><td>15</td></tr></table>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-head"><div><h2>สถิติย้อนหลัง 13 เดือน · ทั้ง 2 สาย</h2><p>1 พ.ย. 68 – 30 พ.ย. 69 · เส้นประ = เกณฑ์สัญญาจ้าง 95%</p></div>
+      <div class="right"><div class="tabs2"><button class="on">ตรงต่อเวลา</button><button>น่าเชื่อถือ</button><button>ความพร้อม</button><button>รวม 2 สาย</button></div><span class="pill">ปรับแต่งกราฟ</span></div></div>
+    <div class="chart" id="trend"><span class="ax" style="top:-6px">100</span><span class="ax" style="top:47%">95</span><span class="ax" style="bottom:-6px">90</span><div class="line95" style="top:50%"><em>95</em></div><div class="bars"></div></div>
+    <div class="legend"><span><i></i>สายเหนือ</span><span><i style="background:#f4a4ad"></i>สายตะวันตก</span><span><i style="background:none;border-top:2px dashed #1b1416;border-radius:0;height:0;width:18px"></i>สัญญาจ้าง</span></div>
+  </section>
+
+  <section class="card">
+    <div class="card-head"><div><h2>การเปลี่ยนตารางเดินรถหรือแผนเดินรถ</h2><p>1 – 30 พ.ย. 69</p></div><div class="right"><span class="pill">แก้ไข</span><span class="pill">PNG</span></div></div>
+    <div class="ppt-wrap"><table class="ppt">
+      <tr><th style="width:18%">Red Line</th><th colspan="2">รวมการให้บริการทั้งสาย North Line และ West Line</th></tr>
+      <tr><td style="color:var(--red-700);font-weight:800">วันที่</td><td style="color:var(--red-700);font-weight:800">ตารางเดินรถเดิม หรือแผนเดินรถ</td><td style="color:var(--red-700);font-weight:800">สาเหตุ</td></tr>
+      <tr><td>25 พ.ย. 69</td><td>12:00 – 24:00 น.<br/>North Line ใช้ HW <b>20</b> นาที</td><td>Axle Counter Failed LHK - DMG</td></tr>
+      <tr><td>26 พ.ย. 69</td><td>05:00 – 11:00 น.<br/>North Line ใช้ HW <b>20</b> นาที</td><td>Axle Counter Failed LHK - DMG</td></tr>
+      <tr class="sum"><td>รวม</td><td colspan="2" style="color:var(--red)">2 ครั้ง</td></tr>
+    </table></div>
+  </section>
+
+  <section class="card">
+    <div class="card-head"><div><h2>สาเหตุความล่าช้าและการยกเลิกเที่ยววิ่ง</h2><p>ตั้งแต่วันที่ 1 – 30 พ.ย. 69 · รูปแบบเดียวกับสไลด์ PPT</p></div>
+      <div class="right">
+        <span class="pill on"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>กำลังแก้ไข</span>
+        <span class="pill green"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 15l5-5 5 5 3-3 5 5"/></svg>นำออก PNG</span>
+        <span class="pill red"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M9 13h6M9 17h4"/></svg>นำออก PPT</span>
+      </div></div>
+    <div class="tools">
+      <input class="search" placeholder="ค้นหา สาเหตุ / สถานี / เลขเที่ยววิ่ง เช่น Axle Counter" />
+      <span class="pill">เรียง: ยกเลิกมาก → น้อย ▾</span>
+    </div>
+    <div class="chipf">
+      <button class="on">ทั้งหมด <em>2</em></button><button>มีการยกเลิก <em>2</em></button><button>มีความล่าช้า <em>0</em></button><button>ยกเลิก ≥ 20 เที่ยว <em>2</em></button><button>ล่าช้า ≥ 10 นาที <em>0</em></button>
+      <span class="sep"></span><button>สายเหนือ</button><button>สายตะวันตก</button>
+      <span class="sep"></span><button>Signal / Axle Counter</button><button>ขบวนรถ</button><button>ไฟฟ้า</button><button>อื่น ๆ</button>
+    </div>
+    <div class="edit-hint">✎ โหมดแก้ไข: คลิกที่หัวตารางหรือช่องใดก็ได้เพื่อพิมพ์แก้ · ลากเพื่อสลับแถว · บันทึกขึ้น GitHub เมื่อกด "บันทึก"</div>
+    <div class="ppt-wrap"><table class="ppt edit">
+      <tr><th>วันที่</th><th>เวลาที่<br/>เกิดเหตุ</th><th>สายที่ให้<br/>บริการ</th><th>สถานที่เกิดเหตุ<br/>(ต้นทาง)</th><th>ฝั่ง</th><th>ถึง</th><th>สถานที่เกิดเหตุ<br/>(ปลายทาง)</th><th>ฝั่ง</th><th>สาเหตุ</th><th>จำนวน<br/>(เที่ยว)<br/>(ล่าช้า)</th><th>จำนวน<br/>(เที่ยว)<br/>(ยกเลิก)</th><th>เวลาล่าช้า<br/>ที่เกิดขึ้น<br/>(นาที)</th><th></th></tr>
+      <tr><td>25 พ.ย.<br/>2569</td><td>03:27</td><td>สายเหนือ</td><td>สถานีหลักหก</td><td>UP+<br/>DOWN</td><td>-</td><td>สถานี<br/>ดอนเมือง</td><td>DOWN</td>
+        <td class="cause">SIG/SRTET ทำงาน PM Axle Counter ไม่สามารถ Reset ACE ที่ track 61T, 05T LHK Up track, LHK Down track B02BT, 04T62T, 02T, B04T และที่ DMG Down B02AT ได้ ศูนย์ควบคุมการเดินรถใช้แผนเดินรถสำรอง NC10 …<br/><u>เที่ยววิ่งที่ยกเลิก</u><br/><b>UP Track (31 เที่ยว รวมเที่ยวรถเสริม 3 เที่ยว) :</b> <span class="lst">1019, 1021, 1023, 1027, 1031, 1035 …</span></td>
+        <td class="n">0</td><td class="n red">64</td><td class="n">0</td><td><div class="row-act"><b>⋮</b></div></td></tr>
+      <tr><td>26 พ.ย.<br/>2569</td><td>04:37</td><td>สายเหนือ</td><td>สถานีหลักหก</td><td>DOWN</td><td>-</td><td>-</td><td>-</td>
+        <td class="cause">Axle Counter failed ยังไม่สามารถแก้ไขได้ ศูนย์ควบคุมการเดินรถใช้แผนเดินรถสำรอง NC10 ระหว่างสถานีหลักหก–สถานีรังสิต … 18.40 น. Resume Normal Operation<br/><u>เที่ยววิ่งที่ยกเลิก</u><br/><b>UP track (12 เที่ยว รวมรถเสริม 3 เที่ยว) :</b> <span class="lst">1009, 1019, 1023 …</span></td>
+        <td class="n">0</td><td class="n red">24</td><td class="n">0</td><td><div class="row-act"><b>⋮</b></div></td></tr>
+      <tr class="sum"><td>รวม</td><td colspan="8"></td><td class="n">0</td><td class="n red">88</td><td class="n">0</td><td></td></tr>
+    </table></div>
+    <div class="add-row">＋ เพิ่มเหตุการณ์ (เปิดฟอร์มกรอกทีละช่อง)</div>
+  </section>
+
+  <section class="card">
+    <div class="card-head"><div><h2>Line Load ช่วงเวลาเร่งด่วน · Load Factor</h2><p>สายเหนือ / สายตะวันตก · Weekday / Weekend</p></div>
+      <div class="right"><div class="tabs2"><button class="on">Line Load</button><button>Load Factor Weekday</button><button>Weekend</button></div></div></div>
+    <div class="ghost-block">กราฟแท่งรายสถานี (KTW … RST) + กล่อง Max Capacity 8,172 / Max Line Load 1,357 คน (16.61%) — ใช้ข้อมูลที่กรอก/อัปโหลดในหน้า "จัดการข้อมูล"</div>
+  </section>
+</div>
+<div class="note"><ul>
+  <li><b>เลือกเดือน</b>จากแถบเดือนด้านบน (เลื่อนซ้าย-ขวาได้) · เดือนที่ยังไม่มีข้อมูลเหตุการณ์จะเป็นสีจาง</li>
+  <li>เนื้อหาเรียงตามสไลด์: ระดับการให้บริการ → แผนการเดินรถ/ความถี่ → สถิติ 13 เดือน (ตรงต่อเวลา/น่าเชื่อถือ/ความพร้อม/รวม 2 สาย ใช้แท็บแทน 4 สไลด์) → การเปลี่ยนตารางเดินรถ → <b>สาเหตุความล่าช้าและการยกเลิก</b> → Line Load / Load Factor</li>
+  <li><b>ตารางสาเหตุ</b>: หัวตาราง 12 คอลัมน์เหมือน PPT เป๊ะ, แก้ชื่อหัวได้, เพิ่ม/ลบ/สลับแถวได้, ตัวกรอง (ยกเลิกมาก ล่าช้ามาก สาย ประเภทสาเหตุ) + ค้นหา + เรียงลำดับ, แถว "รวม" คำนวณเอง</li>
+  <li><b>นำออก PNG</b> = ภาพตารางคมชัด · <b>นำออก PPT</b> = สไลด์หน้าตาแบบไฟล์ต้นฉบับ (หัวข้อแดง, ตารางหัวแดงขอบมน, เลขหน้า, แถบโลโก้) ถ้าข้อความยาวเกินจะแตกเป็น "(ต่อ)" สไลด์ถัดไปเหมือนไฟล์เดิม · ปุ่มบนหัวหน้าเว็บดาวน์โหลด<b>ทั้งรายงาน</b>เป็น .pptx</li>
+  <li class="cut">✂ เสนอไม่ทำ: สไลด์ปก/สไลด์คั่นบท (หน้า 1, 7, 11, 13, 15, 18, 22, 25, 28) บนเว็บ — แต่ยังใส่ในไฟล์ .pptx ที่ดาวน์โหลด</li>
+  <li><b>ข้อมูลที่ต้องเพิ่มใหม่</b>: แผนการเดินรถ, การเปลี่ยนตาราง, สาเหตุล่าช้า/ยกเลิก, Line Load, Load Factor (ตัวเลข KPI/เที่ยว/ระยะทาง/ยกเลิก ใช้ของเดิมใน ops-data.xlsx ได้เลย)</li>
+</ul></div>
+
+<!-- ================= 4. ADMIN ================= -->
+<div class="mock-label" id="s4"><b>4</b><span>หน้าจัดการข้อมูล · Login → กรอกเดือนใหม่ / อัปโหลด Excel → อัปเดต GitHub</span></div>
+<div class="screen">
+  <div class="admin">
+    <div class="login">
+      <div class="lock"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="3"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></div>
+      <h3>เข้าสู่ระบบจัดการข้อมูล</h3>
+      <p>เฉพาะผู้มีสิทธิ์แก้ไขข้อมูล Dashboard</p>
+      <label class="inp"><span>ชื่อผู้ใช้</span><input value="ops-admin" /></label>
+      <label class="inp"><span>รหัสผ่าน</span><input type="password" value="12345678" /></label>
+      <button class="go">เข้าสู่ระบบ</button>
+      <p style="margin:12px 0 0;font-size:12px">เข้าครั้งแรกในเครื่องนี้จะถาม GitHub token 1 ครั้ง (รายละเอียดด้านล่าง)</p>
+    </div>
+    <div class="card" style="margin:0">
+      <div class="card-head"><div><h2>เพิ่มข้อมูลเดือนถัดไป</h2><p>ระบบเลือกเดือนถัดจากเดือนล่าสุดให้เอง</p></div>
+        <div class="right"><div class="tabs2"><button class="on">กรอกในเว็บ</button><button>อัปโหลด Excel</button><button>แก้ไขเดือนเดิม</button></div></div></div>
+      <div class="steps"><div class="done"><b>✓</b>เดือน</div><div class="on"><b>2</b>KPI 3 สาย</div><div><b>3</b>เที่ยว · ระยะทาง</div><div><b>4</b>เหตุการณ์ / แผนเดินรถ</div><div><b>5</b>ต้นทุน (ปีงบ)</div><div><b>6</b>ตรวจ & บันทึก</div></div>
+      <div style="display:flex;gap:12px;margin-top:14px;align-items:end">
+        <label class="inp" style="width:220px;margin:0"><span>เดือน</span><select><option>ธันวาคม 2569</option></select></label>
+        <span style="color:var(--mute);font-size:13px;padding-bottom:10px">เดือนล่าสุดในระบบ: พฤศจิกายน 2569</span>
+      </div>
+      <div class="form-grid">
+        <span></span><span class="h">สายเหนือ</span><span class="h">สายตะวันตก</span><span class="h">รวม (คำนวณให้)</span>
+        <span class="k">ตรงต่อเวลา 5 นาที (%)</span><input value="99.12"/><input value="100"/><input class="auto" value="99.45"/>
+        <span class="k">ตรงต่อเวลา 10 นาที (%)</span><input value="99.80"/><input value="100"/><input class="auto" value="99.88"/>
+        <span class="k">ความน่าเชื่อถือ (%)</span><input value="99.90"/><input class="warn" value="1000"/><input class="auto" value="—"/>
+        <span class="k">ความพร้อมขบวนรถ (%)</span><input value="100"/><input value="100"/><input class="auto" value="100"/>
+      </div>
+      <p class="warnline">⚠ สายตะวันตก ความน่าเชื่อถือ 1000 เกิน 100% — ตรวจสอบอีกครั้ง</p>
+      <div class="commit">
+        <svg viewBox="0 0 24 24" style="width:22px;height:22px"><circle cx="6" cy="6" r="2"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="9" r="2"/><path d="M6 8v8M18 11c0 4-6 3-10 6"/></svg>
+        <div>เมื่อกดบันทึก จะอัปเดตไฟล์ <code>data/ops-data.xlsx</code> บน GitHub<br/><small style="opacity:.7">Commit: “เพิ่มข้อมูล ธ.ค. 2569 (ops-admin)” · หน้าเว็บอัปเดตภายใน ~1 นาที</small></div>
+        <span class="pill red">บันทึกขึ้น GitHub</span>
+      </div>
+      <div class="drop">
+        <svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg>
+        <div style="font-weight:700;margin-top:6px">หรือ ลากไฟล์ Excel มาวาง (แท็บ "อัปโหลด Excel")</div>
+        <small style="color:var(--mute)">ops-data.xlsx · cost-data.xlsx · los-data.xlsx — ระบบตรวจชื่อชีต/คอลัมน์ และแสดงเดือนที่เพิ่ม/เปลี่ยนก่อนบันทึก</small>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="note"><ul>
+  <li>กรอกตามขั้นตอน 6 ขั้น · ช่อง "รวม" คำนวณให้อัตโนมัติ (แก้ทับได้) · ตรวจค่าผิดปกติก่อนบันทึก · ก่อนบันทึกแสดงตารางเทียบ "ค่าเดิม → ค่าใหม่"</li>
+  <li>อีกทาง: <b>อัปโหลด Excel ทั้งไฟล์</b> ผ่านเว็บ แล้วระบบส่งขึ้น GitHub ให้แทนการเปิด GitHub เอง</li>
+  <li><b>เรื่องความปลอดภัย (สำคัญ)</b>: เว็บนี้เป็น GitHub Pages ไม่มีเซิร์ฟเวอร์ การเขียนไฟล์ขึ้น GitHub ต้องใช้ <b>GitHub token</b> — ดูตัวเลือก A / B ในข้อความแชท</li>
+</ul></div>
+<div style="height:40px"></div>
+
+<script>
+// กราฟตัวอย่าง 13 เดือน (ตรงต่อเวลา 10 นาที)
+(function(){
+  const m=['พ.ย.68','ธ.ค.68','ม.ค.69','ก.พ.69','มี.ค.69','เม.ย.69','พ.ค.69','มิ.ย.69','ก.ค.69','ส.ค.69','ก.ย.69','ต.ค.69','พ.ย.69'];
+  const n=[99.94,100,99.93,100,100,99.83,99.96,100,99.96,99.96,98.86,99.93,98.35];
+  const w=[100,100,100,100,100,100,100,100,99.97,100,99.31,100,100];
+  const box=document.querySelector('#trend .bars');
+  const h=v=>((v-90)/10*100)+'%';
+  m.forEach((x,i)=>{box.insertAdjacentHTML('beforeend',`<div class="g"><i style="height:${h(n[i])}"></i><i class="w" style="height:${h(w[i])}"></i><span>${x}</span></div>`)});
+})();
+// ตัวเลขวิ่ง: เร็วแล้วค่อย ๆ ช้าลง (easeOutExpo)
+(function(){
+  const ease=t=>t===1?1:1-Math.pow(2,-10*t);
+  document.querySelectorAll('.count').forEach(el=>{
+    const to=+el.dataset.to,dec=+(el.dataset.dec||0),suf=el.dataset.suf||(el.textContent.includes('%')?'%':'');
+    const dur=1400,t0=performance.now();
+    const fmt=v=>v.toLocaleString('en-US',{minimumFractionDigits:dec,maximumFractionDigits:dec})+suf;
+    (function tick(now){const p=Math.min((now-t0)/dur,1);el.textContent=fmt(to*ease(p));if(p<1)requestAnimationFrame(tick)})(t0);
+  });
+})();
+</script>
+</body>
+</html>
