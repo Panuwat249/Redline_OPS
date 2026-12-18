@@ -204,6 +204,13 @@ h1{font-size:42px;line-height:1.2;margin:14px 0 10px;font-weight:800}
 .sz button.on{background:#fff;color:var(--red-700);box-shadow:0 1px 4px rgba(80,10,20,.15)}
 .s6 .plan{grid-template-columns:1fr 1.3fr}
 .cust{border:2px solid #f0c6cd}
+.cust-head{cursor:pointer;align-items:center}
+.cust-peek{display:none;align-items:center;gap:4px;margin-left:16px;font-size:12.5px;color:var(--mute)}
+.cust-peek i{width:18px;height:18px;border-radius:6px}
+.cust-peek span{margin-left:6px}
+.cust.collapsed .cust-grid{display:none}
+.cust.collapsed .cust-peek{display:flex}
+.cust.collapsed .chev{transform:rotate(-90deg)}
 .cust-grid{display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:22px;margin-top:14px}
 .cust h4{font-size:13.5px;color:var(--ink-2);margin-bottom:8px}
 .cp{display:flex;align-items:center;gap:10px;padding:7px 10px;border:1px solid var(--line);border-radius:14px;margin-bottom:6px;font-size:14px;cursor:pointer}
@@ -260,6 +267,8 @@ h1{font-size:42px;line-height:1.2;margin:14px 0 10px;font-weight:800}
 .commit{display:flex;align-items:center;gap:12px;margin-top:16px;padding:14px 16px;border-radius:18px;background:#1b1416;color:#fff}
 .commit code{background:rgba(255,255,255,.12);border-radius:8px;padding:2px 8px;font-size:12.5px}
 .commit .pill{margin-left:auto}
+.ufile{text-align:left;background:#1b1416;color:#f5dfe3;border-radius:14px;padding:10px 12px;font-size:11.5px;margin-top:12px;white-space:pre;overflow:hidden;line-height:1.5}
+.ufile b{color:#ffb3bf}
 .warnline{font-size:12.5px;color:var(--amber);margin-top:6px}
 .count{font-variant-numeric:tabular-nums}
 </style>
@@ -404,7 +413,10 @@ h1{font-size:42px;line-height:1.2;margin:14px 0 10px;font-weight:800}
 
   <!-- แผงปรับแต่ง (เปิดจากปุ่ม 🎨) -->
   <section class="card cust" id="cust">
-    <div class="card-head"><div><h2>🎨 ปรับแต่งสี & ขนาด <small style="font-weight:600;color:var(--mute);font-size:13px">(ในหน้าจริงเป็นแผงเลื่อนออกมาจากด้านขวา · ลองเปลี่ยนสีในไฟล์นี้ได้เลย)</small></h2><p>ทุกอย่างจำไว้ในเครื่อง และใช้สีเดียวกันตอนนำออก PNG / PPT</p></div>
+    <div class="card-head cust-head" onclick="if(!event.target.closest('.pill'))document.getElementById('cust').classList.toggle('collapsed')">
+      <button class="chev"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+      <div><h2>🎨 ปรับแต่งสี & ขนาด</h2><p>กดหัวการ์ดเพื่อพับ / ขยาย · จำสถานะไว้ในเครื่อง · ใช้สีเดียวกันตอนนำออก PNG / PPT</p></div>
+      <div class="cust-peek"><i style="background:var(--c-north)"></i><i style="background:var(--c-west)"></i><i style="background:var(--c-total)"></i><i style="background:var(--c-th)"></i><span>ชุดสีที่ใช้อยู่</span></div>
       <div class="right"><span class="pill" onclick="resetColors()">↺ คืนค่าเริ่มต้น</span></div></div>
     <div class="cust-grid">
       <div>
@@ -578,7 +590,12 @@ h1{font-size:42px;line-height:1.2;margin:14px 0 10px;font-weight:800}
       <label class="inp"><span>ชื่อผู้ใช้</span><input value="ops-admin" /></label>
       <label class="inp"><span>รหัสผ่าน</span><input type="password" value="12345678" /></label>
       <button class="go">เข้าสู่ระบบ</button>
-      <p style="margin:12px 0 0;font-size:12px">เข้าครั้งแรกในเครื่องนี้จะถาม GitHub token 1 ครั้ง (รายละเอียดด้านล่าง)</p>
+      <p style="margin:12px 0 0;font-size:12px">เข้าครั้งแรกในเครื่องนี้จะถาม GitHub token 1 ครั้ง แล้วจำไว้</p>
+      <pre class="ufile"><b>admin/users.js</b>  ← แก้/เพิ่มผู้ใช้ที่ไฟล์นี้
+window.ADMIN_USERS = [
+  { user: "ops-admin", pass: "รหัสผ่าน" },
+  { user: "somchai",   pass: "รหัสผ่าน" },
+];</pre>
     </div>
     <div class="card" style="margin:0">
       <div class="card-head"><div><h2>เพิ่มข้อมูลเดือนถัดไป</h2><p>ระบบเลือกเดือนถัดจากเดือนล่าสุดให้เอง</p></div>
@@ -612,7 +629,7 @@ h1{font-size:42px;line-height:1.2;margin:14px 0 10px;font-weight:800}
 <div class="note"><ul>
   <li>กรอกตามขั้นตอน 6 ขั้น · ช่อง "รวม" คำนวณให้อัตโนมัติ (แก้ทับได้) · ตรวจค่าผิดปกติก่อนบันทึก · ก่อนบันทึกแสดงตารางเทียบ "ค่าเดิม → ค่าใหม่"</li>
   <li>อีกทาง: <b>อัปโหลด Excel ทั้งไฟล์</b> ผ่านเว็บ แล้วระบบส่งขึ้น GitHub ให้แทนการเปิด GitHub เอง</li>
-  <li><b>เรื่องความปลอดภัย (สำคัญ)</b>: เว็บนี้เป็น GitHub Pages ไม่มีเซิร์ฟเวอร์ การเขียนไฟล์ขึ้น GitHub ต้องใช้ <b>GitHub token</b> — ดูตัวเลือก A / B ในข้อความแชท</li>
+  <li><b>เลือกแบบ A</b>: รายชื่อ User / Pass อยู่ในไฟล์ <code>admin/users.js</code> แก้หรือเพิ่มคนได้ที่ไฟล์นั้น · ชื่อผู้ใช้จะติดไปกับข้อความ commit บน GitHub ว่าใครแก้ · การบันทึกขึ้น GitHub ใช้ token ที่กรอกไว้ในเครื่อง (สร้างแบบแก้ได้เฉพาะ repo นี้) · มีปุ่ม "ออกจากระบบ / ลืม token ในเครื่องนี้"</li>
 </ul></div>
 <div style="height:40px"></div>
 
