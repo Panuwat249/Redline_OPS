@@ -10,10 +10,11 @@
   --red:#c8102e;--red-700:#a1121b;--red-800:#8f0a20;--red-950:#4a0510;--red-50:#fdeeef;--red-25:#fdf6f6;
   --ink:#1b1416;--ink-2:#4a3d41;--mute:#76686c;--line:#e4d0d4;--bg:#f3eaec;--card:#fff;
   --good:#0b6b49;--good-bg:#e4f4ec;--amber:#b86e00;--amber-bg:#fff4e0;
+  --c-north:#c8102e;--c-west:#f07272;--c-total:#5c0814;--c-contract:#1b1416;--c-th:#a1121b;--c-row:#fdf6f6;--c-hot:#c8102e;--c-bg:#f3eaec;--chart-h:210px;--bar-w:12px;
   --shadow:0 1px 3px rgba(80,10,20,.08),0 12px 32px rgba(80,10,20,.11);
 }
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:Sarabun,system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:15px}
+body{font-family:Sarabun,system-ui,sans-serif;background:var(--c-bg);color:var(--ink);font-size:15px}
 button,select,input{font:inherit}
 .mock-label{max-width:1280px;margin:34px auto 10px;padding:0 20px;display:flex;align-items:center;gap:12px}
 .mock-label b{background:#1b1416;color:#fff;border-radius:999px;padding:4px 14px;font-size:14px}
@@ -120,11 +121,11 @@ h1{font-size:42px;line-height:1.2;margin:14px 0 10px;font-weight:800}
 .tile{border-radius:18px;padding:10px 16px}
 .tile small{font-size:12px;opacity:.85}
 .tile b{display:block;font-size:30px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
-.t1{background:linear-gradient(135deg,var(--red-800),var(--red));color:#fff}
-.t2{background:#f07272;color:#fff}
-.t3{background:#f4f1f1;color:var(--ink)}
+.t1{background:var(--c-north);color:#fff}
+.t2{background:var(--c-west);color:#fff}
+.t3{background:var(--c-total);color:#fff}
 .tile .badge{float:right;font-size:11px;font-weight:700;background:rgba(255,255,255,.25);padding:2px 8px;border-radius:999px;margin-top:2px}
-.t3 .badge{background:var(--good-bg);color:var(--good)}
+.t3 .badge{background:rgba(255,255,255,.2);color:#fff}
 .dist{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
 .dist>div{background:var(--red-25);border:1px solid var(--line);border-radius:20px;padding:12px 18px}
 .dist h4{font-size:14px;color:var(--red-700);display:flex;gap:8px;align-items:center}
@@ -141,22 +142,25 @@ h1{font-size:42px;line-height:1.2;margin:14px 0 10px;font-weight:800}
 .plan .soft{background:var(--red-50);border-radius:20px;padding:14px 18px;margin-top:10px}
 .plan .soft b{font-size:26px;color:var(--red-700)}
 .freq{width:100%;border-collapse:separate;border-spacing:0;border:1px solid var(--red);border-radius:18px;overflow:hidden;font-size:14px;text-align:center}
-.freq th{background:var(--red-700);color:#fff;padding:9px}
+.freq th{background:var(--c-th);color:#fff;padding:9px}
 .freq td{padding:7px;border-top:1px solid #f1dfe1}
-.freq tr:nth-child(even) td{background:var(--red-25)}
-.freq td.hot{color:var(--red);font-weight:800}
+.freq tr:nth-child(even) td{background:var(--c-row)}
+.freq td.hot{color:var(--c-hot);font-weight:800}
 .mini-tabs{display:flex;gap:6px}
 
-.chart{position:relative;height:210px;margin-top:16px;padding-left:28px;border-bottom:1px solid var(--line)}
-.chart .ax{position:absolute;left:0;font-size:11px;color:var(--mute)}
-.chart .bars{position:absolute;left:30px;right:0;top:0;bottom:0;display:flex;align-items:flex-end;justify-content:space-around}
+.chart{position:relative;height:var(--chart-h);margin:16px 0 26px;padding-left:30px;border-bottom:1px solid var(--line)}
+.chart .ax{position:absolute;left:0;font-size:11px;color:var(--mute);transform:translateY(-50%)}
+.chart .gl{position:absolute;left:30px;right:0;border-top:1px solid #f3e7e9}
+.chart .bars{position:absolute;left:34px;right:0;top:0;bottom:0;display:flex;align-items:flex-end;justify-content:space-around}
 .chart .g{display:flex;gap:3px;align-items:flex-end;height:100%;position:relative}
-.chart .g i{display:block;width:12px;border-radius:5px 5px 0 0;background:var(--red)}
-.chart .g i.w{background:#f4a4ad}
+.chart .g i{display:block;position:relative;width:var(--bar-w);border-radius:5px 5px 0 0}
+.chart .g i em{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);font-size:9.5px;font-style:normal;font-weight:700;color:var(--ink-2);white-space:nowrap;padding-bottom:2px}
+.chart.v .g i em{writing-mode:vertical-rl;transform:translateX(-50%) rotate(180deg);font-size:10.5px}
 .chart .g span{position:absolute;bottom:-20px;left:50%;transform:translateX(-50%);font-size:10.5px;color:var(--mute);white-space:nowrap}
-.chart .line95{position:absolute;left:30px;right:0;border-top:2px dashed #1b1416}
-.chart .line95 em{position:absolute;right:0;top:-18px;font-size:11px;font-style:normal;font-weight:700}
-.legend{display:flex;gap:16px;font-size:12.5px;color:var(--ink-2);margin-top:30px}
+.chart .line95{position:absolute;left:30px;right:0;border-top:2px dashed var(--c-contract);z-index:2}
+.chart .line95 em{position:absolute;right:0;top:-18px;font-size:11px;font-style:normal;font-weight:700;color:var(--c-contract)}
+.legend{display:flex;gap:16px;font-size:12.5px;color:var(--ink-2)}
+.legend i.dash{background:none;border-top:2px dashed var(--c-contract);border-radius:0;height:0;width:18px}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:4px;background:var(--red);margin-right:6px;vertical-align:-1px}
 
 /* PPT exact table */
@@ -168,15 +172,15 @@ h1{font-size:42px;line-height:1.2;margin:14px 0 10px;font-weight:800}
 .chipf button em{font-style:normal;font-size:11px;background:rgba(0,0,0,.08);border-radius:999px;padding:1px 7px;margin-left:5px}
 .chipf button.on em{background:rgba(255,255,255,.25)}
 .chipf .sep{width:1px;background:var(--line);margin:0 4px}
-.ppt-wrap{margin-top:14px;border:2px solid var(--red-700);border-radius:16px;overflow:hidden}
+.ppt-wrap{margin-top:14px;border:2px solid var(--c-th);border-radius:16px;overflow:hidden}
 .ppt{width:100%;border-collapse:collapse;font-size:12.5px}
-.ppt th{background:var(--red-700);color:#fff;font-weight:700;padding:8px 6px;border-right:1px solid rgba(255,255,255,.25);line-height:1.3}
+.ppt th{background:var(--c-th);color:#fff;font-weight:700;padding:8px 6px;border-right:1px solid rgba(255,255,255,.25);line-height:1.3}
 .ppt td{border-right:1px solid #e8d3d7;border-top:1px solid #e8d3d7;padding:8px 6px;text-align:center;vertical-align:middle}
 .ppt td.cause{text-align:left;line-height:1.55;width:42%}
 .ppt td.cause u{color:var(--red-700);font-weight:700}
 .ppt td.cause .lst{color:var(--red-700)}
 .ppt td.n{font-weight:800}
-.ppt td.n.red{color:var(--red)}
+.ppt td.n.red{color:var(--c-hot)}
 .ppt tr.sum td{background:var(--red-50);font-weight:800}
 .ppt.edit th{outline:1px dashed #ffd27a;outline-offset:-4px;cursor:text}
 .ppt.edit td{cursor:text}
@@ -186,6 +190,45 @@ h1{font-size:42px;line-height:1.2;margin:14px 0 10px;font-weight:800}
 .edit-hint{display:flex;align-items:center;gap:10px;background:var(--amber-bg);color:var(--amber);border-radius:14px;padding:8px 14px;font-size:13px;font-weight:600;margin-top:12px}
 .add-row{display:flex;align-items:center;justify-content:center;gap:8px;border:2px dashed #e3b7bf;border-radius:14px;color:var(--red);padding:10px;margin-top:10px;font-weight:700;cursor:pointer}
 
+/* LOS extras */
+.yearbar{display:flex;align-items:center;gap:10px;margin-top:20px;font-size:13px;font-weight:600}
+.ytabs{display:flex;gap:4px;padding:4px;border-radius:999px;background:rgba(0,0,0,.18)}
+.ytabs button{border:0;background:none;color:#fff;padding:6px 14px;border-radius:999px;font-weight:600;font-size:13px;cursor:pointer}
+.ytabs button.on{background:#fff;color:var(--red-800)}
+.grid12{display:grid;grid-template-columns:repeat(12,1fr);gap:16px;margin:16px auto 0;transition:max-width .3s}
+.grid12>.card{margin:0;min-width:0;position:relative}
+.grid12>.card::after{content:"";position:absolute;right:6px;top:50%;width:5px;height:42px;margin-top:-21px;border-radius:9px;background:#ead6da;cursor:ew-resize}
+.s6{grid-column:span 6}.s8{grid-column:span 8}.s12{grid-column:span 12}
+.sz{display:flex;padding:3px;border-radius:999px;background:#f6eef0}
+.sz button{border:0;background:none;border-radius:999px;padding:4px 10px;font-size:12.5px;font-weight:700;color:var(--mute);cursor:pointer}
+.sz button.on{background:#fff;color:var(--red-700);box-shadow:0 1px 4px rgba(80,10,20,.15)}
+.s6 .plan{grid-template-columns:1fr 1.3fr}
+.cust{border:2px solid #f0c6cd}
+.cust-grid{display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:22px;margin-top:14px}
+.cust h4{font-size:13.5px;color:var(--ink-2);margin-bottom:8px}
+.cp{display:flex;align-items:center;gap:10px;padding:7px 10px;border:1px solid var(--line);border-radius:14px;margin-bottom:6px;font-size:14px;cursor:pointer}
+.cp input{width:34px;height:28px;border:0;border-radius:8px;background:none;padding:0;cursor:pointer}
+.cp code{margin-left:auto;font-size:12px;color:var(--mute)}
+.presets{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.presets button{display:flex;align-items:center;gap:3px;border:1px solid var(--line);background:#fff;border-radius:12px;padding:7px 9px;font-size:12.5px;font-weight:600;cursor:pointer;text-align:left}
+.presets i{width:14px;height:14px;border-radius:5px;flex-shrink:0}
+.presets i:last-of-type{margin-right:5px}
+.rg{display:grid;grid-template-columns:130px 1fr 60px;align-items:center;gap:8px;font-size:13px;margin-top:6px}
+.rg input{accent-color:var(--red)}
+.rg b{font-size:12px;color:var(--mute);text-align:right}
+#trendCard:not(.expanded) .only-expanded{display:none}
+#trendCard.expanded .only-collapsed{display:none}
+.subchart{border:1px solid var(--line);border-radius:22px;padding:14px 18px 6px;margin-top:14px}
+.subchart h3{font-size:15.5px}
+.subchart p{font-size:12.5px;color:var(--mute)}
+.subchart .chart{--chart-h:230px;--bar-w:20px;margin-top:44px}
+.subchart .chart .g{gap:5px}
+.freq{align-self:start}
+.thumbs{display:grid;grid-template-columns:repeat(7,1fr);gap:10px;margin-top:14px}
+.thumbs figure{margin:0}
+.thumbs img{width:100%;border-radius:10px;border:1px solid var(--line);display:block}
+.thumbs figcaption{font-size:11.5px;color:var(--mute);text-align:center;margin-top:3px}
+.fb-note{font-size:13px;color:var(--ink-2);margin-top:12px}
 /* admin */
 .admin{display:grid;grid-template-columns:380px 1fr;gap:16px;margin-top:0}
 .login{background:#fff;border-radius:28px;box-shadow:var(--shadow);padding:28px;text-align:center}
@@ -345,16 +388,58 @@ h1{font-size:42px;line-height:1.2;margin:14px 0 10px;font-weight:800}
         <p class="sub">เดือนพฤศจิกายน 2569 (1 – 30 พ.ย. 69)</p>
       </div>
       <div style="margin-left:auto;display:flex;gap:8px">
+        <button class="pill" style="height:44px" onclick="document.getElementById('cust').scrollIntoView({behavior:'smooth'})">🎨 ปรับแต่งสี & ขนาด</button>
         <button class="pill" style="height:44px">ดาวน์โหลดทั้งรายงาน .pptx</button>
       </div>
     </div>
+    <div class="yearbar">
+      <span>ปี พ.ศ.</span>
+      <div class="ytabs"><button>2564</button><button>2565</button><button>2566</button><button>2567</button><button>2568</button><button class="on">2569</button></div>
+      <div class="ytabs" style="margin-left:auto"><button class="on">ปีปฏิทิน (ม.ค.–ธ.ค.)</button><button>ปีงบ (ต.ค.–ก.ย.)</button></div>
+    </div>
     <div class="month-strip">
-      <button><small>2569</small>มิ.ย.</button><button><small>2569</small>ก.ค.</button><button><small>2569</small>ส.ค.</button><button><small>2569</small>ก.ย.</button><button><small>2569</small>ต.ค.</button><button class="on"><small>2569</small>พ.ย.</button><button class="empty"><small>2569</small>ธ.ค.</button>
+      <button><small>2569</small>ม.ค.</button><button><small>2569</small>ก.พ.</button><button><small>2569</small>มี.ค.</button><button><small>2569</small>เม.ย.</button><button><small>2569</small>พ.ค.</button><button><small>2569</small>มิ.ย.</button><button><small>2569</small>ก.ค.</button><button><small>2569</small>ส.ค.</button><button><small>2569</small>ก.ย.</button><button><small>2569</small>ต.ค.</button><button class="on"><small>2569</small>พ.ย.</button><button class="empty"><small>ยังไม่มีข้อมูล</small>ธ.ค.</button>
     </div>
   </header>
 
-  <section class="card">
-    <div class="card-head"><div><h2>ระดับการให้บริการ</h2><p>เทียบเกณฑ์สัญญาจ้าง 95%</p></div><div class="right"><span class="pill">โหลดรูป PNG</span><span class="q">?</span></div></div>
+  <!-- แผงปรับแต่ง (เปิดจากปุ่ม 🎨) -->
+  <section class="card cust" id="cust">
+    <div class="card-head"><div><h2>🎨 ปรับแต่งสี & ขนาด <small style="font-weight:600;color:var(--mute);font-size:13px">(ในหน้าจริงเป็นแผงเลื่อนออกมาจากด้านขวา · ลองเปลี่ยนสีในไฟล์นี้ได้เลย)</small></h2><p>ทุกอย่างจำไว้ในเครื่อง และใช้สีเดียวกันตอนนำออก PNG / PPT</p></div>
+      <div class="right"><span class="pill" onclick="resetColors()">↺ คืนค่าเริ่มต้น</span></div></div>
+    <div class="cust-grid">
+      <div>
+        <h4>สีข้อมูล</h4>
+        <label class="cp"><input type="color" data-var="--c-north" value="#c8102e"/><span>สายเหนือ</span><code></code></label>
+        <label class="cp"><input type="color" data-var="--c-west" value="#f07272"/><span>สายตะวันตก</span><code></code></label>
+        <label class="cp"><input type="color" data-var="--c-total" value="#5c0814"/><span>ทั้งสองสาย <b style="color:var(--red)">(แดงเข้มสุด)</b></span><code></code></label>
+        <label class="cp"><input type="color" data-var="--c-contract" value="#1b1416"/><span>เส้นเกณฑ์สัญญาจ้าง</span><code></code></label>
+      </div>
+      <div>
+        <h4>สีตาราง / ตัวอักษร</h4>
+        <label class="cp"><input type="color" data-var="--c-th" value="#a1121b"/><span>หัวตาราง</span><code></code></label>
+        <label class="cp"><input type="color" data-var="--c-row" value="#fdf6f6"/><span>แถวสลับสี</span><code></code></label>
+        <label class="cp"><input type="color" data-var="--c-hot" value="#c8102e"/><span>ตัวเลขเน้น (ยกเลิก / ความถี่สูง)</span><code></code></label>
+        <label class="cp"><input type="color" data-var="--c-bg" value="#f3eaec"/><span>พื้นหลังหน้า</span><code></code></label>
+      </div>
+      <div>
+        <h4>ชุดสีสำเร็จรูป</h4>
+        <div class="presets">
+          <button onclick="preset(['#c8102e','#f07272','#5c0814'])"><i style="background:#c8102e"></i><i style="background:#f07272"></i><i style="background:#5c0814"></i>แดง (ค่าเริ่มต้น)</button>
+          <button onclick="preset(['#a1121b','#f4a4ad','#3d0410'])"><i style="background:#a1121b"></i><i style="background:#f4a4ad"></i><i style="background:#3d0410"></i>แบบสไลด์ PPT</button>
+          <button onclick="preset(['#1f4e9c','#7fa7e0','#0e2550'])"><i style="background:#1f4e9c"></i><i style="background:#7fa7e0"></i><i style="background:#0e2550"></i>น้ำเงิน</button>
+          <button onclick="preset(['#c8102e','#8a8a8a','#1b1416'])"><i style="background:#c8102e"></i><i style="background:#8a8a8a"></i><i style="background:#1b1416"></i>แดง-เทา-ดำ</button>
+        </div>
+        <h4 style="margin-top:14px">ขนาด</h4>
+        <label class="rg"><span>ความกว้างเนื้อหา</span><input type="range" min="900" max="1280" value="1280" oninput="document.getElementById('losGrid').style.maxWidth=this.value+'px';this.nextElementSibling.textContent=this.value+' px'"/><b>1280 px</b></label>
+        <label class="rg"><span>ความสูงกราฟ</span><input type="range" min="140" max="320" value="210" oninput="document.documentElement.style.setProperty('--chart-h',this.value+'px');this.nextElementSibling.textContent=this.value+' px'"/><b>210 px</b></label>
+        <label class="rg"><span>ความกว้างแท่งกราฟ</span><input type="range" min="6" max="28" value="12" oninput="document.documentElement.style.setProperty('--bar-w',this.value+'px');this.nextElementSibling.textContent=this.value+' px'"/><b>12 px</b></label>
+      </div>
+    </div>
+  </section>
+
+  <div class="grid12" id="losGrid">
+  <section class="card s12">
+    <div class="card-head"><div><h2>ระดับการให้บริการ</h2><p>เทียบเกณฑ์สัญญาจ้าง 95%</p></div><div class="right"><div class="sz" title="ความกว้างการ์ด"><button class="" onclick="sz(this,6)">½</button><button class="" onclick="sz(this,8)">⅔</button><button class="on" onclick="sz(this,12)">เต็ม</button></div><span class="pill">โหลดรูป PNG</span><span class="q">?</span></div></div>
     <div class="kpi-grid">
       <div class="lbl"><i><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M5 4 3 6M19 4l2 2"/></svg></i><div><b>ความตรงต่อเวลา</b><small>ขบวนรถล่าช้าไม่เกิน 10 นาที</small></div></div>
       <div class="tile t1"><small>สายเหนือ</small><span class="badge">≥95 ✓</span><b class="count" data-to="98.35" data-dec="2" data-suf="%">98.35%</b></div>
@@ -382,28 +467,40 @@ h1{font-size:42px;line-height:1.2;margin:14px 0 10px;font-weight:800}
     </div>
   </section>
 
-  <section class="card">
-    <div class="card-head"><div><h2>แผนการเดินรถและตารางความถี่</h2><p>เวลาเดินทาง · จำนวนขบวน · ความถี่ตามช่วงเวลา</p></div>
-      <div class="right"><div class="tabs2"><button class="on">สายเหนือ</button><button>สายตะวันตก</button></div></div></div>
+  <section class="card s6">
+    <div class="card-head"><div><h2>แผนการเดินรถ · สายเหนือ</h2><p>เวลาเดินทาง · จำนวนขบวน · ความถี่ตามช่วงเวลา</p></div><div class="right"><div class="sz" title="ความกว้างการ์ด"><button class="on" onclick="sz(this,6)">½</button><button class="" onclick="sz(this,8)">⅔</button><button class="" onclick="sz(this,12)">เต็ม</button></div></div></div>
     <div class="plan">
       <div>
-        <div class="big"><small>เวลาให้บริการ</small><b>5:00 – 0:00 น.</b><small>ใช้เวลาเดินทาง 24 นาที · 10 ขบวน</small></div>
-        <div class="soft"><small style="color:var(--mute)">จันทร์–อาทิตย์ จำนวน</small><br/><b>178</b> เที่ยว/วัน</div>
+        <div class="big"><small>เวลาให้บริการ</small><b>5:00 – 0:00 น.</b><small>เดินทาง 24 นาที · 10 ขบวน</small></div>
+        <div class="soft"><small style="color:var(--mute)">จันทร์–อาทิตย์</small><br/><b>178</b> เที่ยว/วัน</div>
       </div>
-      <table class="freq"><tr><th>ช่วงเวลาเดินรถ</th><th>ความถี่ (นาที)</th></tr>
-        <tr><td>5:00 – 7:00</td><td>15</td></tr><tr><td>7:00 – 9:30</td><td class="hot">10</td></tr><tr><td>9:30 – 17:00</td><td>15</td></tr><tr><td>17:00 – 19:30</td><td class="hot">10</td></tr><tr><td>19:30 – 0:00</td><td>15</td></tr></table>
+      <table class="freq"><tr><th>ช่วงเวลาเดินรถ</th><th>ความถี่ (นาที)</th></tr><tr><td>5:00 – 7:00</td><td class="">15</td></tr><tr><td>7:00 – 9:30</td><td class="hot">10</td></tr><tr><td>9:30 – 17:00</td><td class="">15</td></tr><tr><td>17:00 – 19:30</td><td class="hot">10</td></tr><tr><td>19:30 – 0:00</td><td class="">15</td></tr></table>
+    </div>
+  </section>
+  <section class="card s6">
+    <div class="card-head"><div><h2>แผนการเดินรถ · สายตะวันตก</h2><p>เวลาเดินทาง · จำนวนขบวน · ความถี่ตามช่วงเวลา</p></div><div class="right"><div class="sz" title="ความกว้างการ์ด"><button class="on" onclick="sz(this,6)">½</button><button class="" onclick="sz(this,8)">⅔</button><button class="" onclick="sz(this,12)">เต็ม</button></div></div></div>
+    <div class="plan">
+      <div>
+        <div class="big"><small>เวลาให้บริการ</small><b>5:00 – 0:00 น.</b><small>เดินทาง 16 นาที · 4 ขบวน</small></div>
+        <div class="soft"><small style="color:var(--mute)">จันทร์–อาทิตย์</small><br/><b>116</b> เที่ยว/วัน</div>
+      </div>
+      <table class="freq"><tr><th>ช่วงเวลาเดินรถ</th><th>ความถี่ (นาที)</th></tr><tr><td>5:00 – 0:00</td><td class="">20</td></tr></table>
     </div>
   </section>
 
-  <section class="card">
+  <section class="card s12" id="trendCard">
     <div class="card-head"><div><h2>สถิติย้อนหลัง 13 เดือน · ทั้ง 2 สาย</h2><p>1 พ.ย. 68 – 30 พ.ย. 69 · เส้นประ = เกณฑ์สัญญาจ้าง 95%</p></div>
-      <div class="right"><div class="tabs2"><button class="on">ตรงต่อเวลา</button><button>น่าเชื่อถือ</button><button>ความพร้อม</button><button>รวม 2 สาย</button></div><span class="pill">ปรับแต่งกราฟ</span></div></div>
-    <div class="chart" id="trend"><span class="ax" style="top:-6px">100</span><span class="ax" style="top:47%">95</span><span class="ax" style="bottom:-6px">90</span><div class="line95" style="top:50%"><em>95</em></div><div class="bars"></div></div>
-    <div class="legend"><span><i></i>สายเหนือ</span><span><i style="background:#f4a4ad"></i>สายตะวันตก</span><span><i style="background:none;border-top:2px dashed #1b1416;border-radius:0;height:0;width:18px"></i>สัญญาจ้าง</span></div>
+      <div class="right"><span class="pill">ช่วง: 13 เดือนล่าสุด ▾</span><div class="tabs2 only-collapsed"><button class="on">ตรงต่อเวลา</button><button>น่าเชื่อถือ</button><button>ความพร้อม</button><button>รวม 2 สาย</button></div><div class="sz" title="ความกว้างการ์ด"><button class="" onclick="sz(this,6)">½</button><button class="" onclick="sz(this,8)">⅔</button><button class="on" onclick="sz(this,12)">เต็ม</button></div><span class="pill">ปรับแต่งกราฟ</span>
+      <button class="pill red" onclick="toggleTrend(this)">⤢ ขยายดูทุกกราฟ</button></div></div>
+    <div class="only-collapsed">
+      <div class="chart" id="trend"></div>
+      <div class="legend"><span><i style="background:var(--c-north)"></i>สายเหนือ</span><span><i style="background:var(--c-west)"></i>สายตะวันตก</span><span><i class="dash"></i>สัญญาจ้าง</span></div>
+    </div>
+    <div class="only-expanded" id="trendAll"></div>
   </section>
 
-  <section class="card">
-    <div class="card-head"><div><h2>การเปลี่ยนตารางเดินรถหรือแผนเดินรถ</h2><p>1 – 30 พ.ย. 69</p></div><div class="right"><span class="pill">แก้ไข</span><span class="pill">PNG</span></div></div>
+  <section class="card s12">
+    <div class="card-head"><div><h2>การเปลี่ยนตารางเดินรถหรือแผนเดินรถ</h2><p>1 – 30 พ.ย. 69</p></div><div class="right"><div class="sz" title="ความกว้างการ์ด"><button class="" onclick="sz(this,6)">½</button><button class="" onclick="sz(this,8)">⅔</button><button class="on" onclick="sz(this,12)">เต็ม</button></div><span class="pill">แก้ไข</span><span class="pill">PNG</span></div></div>
     <div class="ppt-wrap"><table class="ppt">
       <tr><th style="width:18%">Red Line</th><th colspan="2">รวมการให้บริการทั้งสาย North Line และ West Line</th></tr>
       <tr><td style="color:var(--red-700);font-weight:800">วันที่</td><td style="color:var(--red-700);font-weight:800">ตารางเดินรถเดิม หรือแผนเดินรถ</td><td style="color:var(--red-700);font-weight:800">สาเหตุ</td></tr>
@@ -413,7 +510,7 @@ h1{font-size:42px;line-height:1.2;margin:14px 0 10px;font-weight:800}
     </table></div>
   </section>
 
-  <section class="card">
+  <section class="card s12">
     <div class="card-head"><div><h2>สาเหตุความล่าช้าและการยกเลิกเที่ยววิ่ง</h2><p>ตั้งแต่วันที่ 1 – 30 พ.ย. 69 · รูปแบบเดียวกับสไลด์ PPT</p></div>
       <div class="right">
         <span class="pill on"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>กำลังแก้ไข</span>
@@ -443,14 +540,26 @@ h1{font-size:42px;line-height:1.2;margin:14px 0 10px;font-weight:800}
     <div class="add-row">＋ เพิ่มเหตุการณ์ (เปิดฟอร์มกรอกทีละช่อง)</div>
   </section>
 
-  <section class="card">
+  <section class="card s12">
     <div class="card-head"><div><h2>Line Load ช่วงเวลาเร่งด่วน · Load Factor</h2><p>สายเหนือ / สายตะวันตก · Weekday / Weekend</p></div>
       <div class="right"><div class="tabs2"><button class="on">Line Load</button><button>Load Factor Weekday</button><button>Weekend</button></div></div></div>
     <div class="ghost-block">กราฟแท่งรายสถานี (KTW … RST) + กล่อง Max Capacity 8,172 / Max Line Load 1,357 คน (16.61%) — ใช้ข้อมูลที่กรอก/อัปโหลดในหน้า "จัดการข้อมูล"</div>
   </section>
+  <section class="card s12">
+    <div class="card-head"><div><h2>ดาวน์โหลดทั้งรายงาน .pptx</h2><p>หน้าต่างที่เปิดขึ้นเมื่อกดปุ่มบนหัวหน้า · ได้ไฟล์หน้าตาเหมือนต้นฉบับ เปลี่ยนแค่ตัวเลขตามเดือนที่เลือก</p></div>
+      <div class="right"><span class="pill">เดือน: พ.ย. 2569</span><span class="pill">☑ ใช้สีที่ปรับแต่ง</span><span class="pill red">ดาวน์โหลด .pptx</span></div></div>
+    <div class="thumbs">
+      <figure><img src="ppt-thumbs/slide-01.png" alt=""/><figcaption>ปก</figcaption></figure><figure><img src="ppt-thumbs/slide-02.png" alt=""/><figcaption>ระดับการให้บริการ</figcaption></figure><figure><img src="ppt-thumbs/slide-04.png" alt=""/><figcaption>แผน/ความถี่ เหนือ</figcaption></figure><figure><img src="ppt-thumbs/slide-06.png" alt=""/><figcaption>แผน/ความถี่ ตะวันตก</figcaption></figure><figure><img src="ppt-thumbs/slide-08.png" alt=""/><figcaption>กราฟตรงต่อเวลา</figcaption></figure><figure><img src="ppt-thumbs/slide-09.png" alt=""/><figcaption>กราฟน่าเชื่อถือ</figcaption></figure><figure><img src="ppt-thumbs/slide-10.png" alt=""/><figcaption>กราฟความพร้อม</figcaption></figure><figure><img src="ppt-thumbs/slide-12.png" alt=""/><figcaption>กราฟรวม 2 สาย</figcaption></figure><figure><img src="ppt-thumbs/slide-14.png" alt=""/><figcaption>เปลี่ยนตารางเดินรถ</figcaption></figure><figure><img src="ppt-thumbs/slide-16.png" alt=""/><figcaption>สาเหตุ (หน้า 1)</figcaption></figure><figure><img src="ppt-thumbs/slide-17.png" alt=""/><figcaption>สาเหตุ (ต่อ)</figcaption></figure><figure><img src="ppt-thumbs/slide-20.png" alt=""/><figcaption>Line Load</figcaption></figure><figure><img src="ppt-thumbs/slide-23.png" alt=""/><figcaption>Load Factor</figcaption></figure><figure><img src="ppt-thumbs/slide-28.png" alt=""/><figcaption>จบการนำเสนอ</figcaption></figure>
+    </div>
+    <p class="fb-note">ครบ 28 สไลด์ตามไฟล์ต้นฉบับ (รวมสไลด์คั่นบท) · กราฟทุกหน้าเป็น<b>กราฟ PowerPoint จริง</b> แก้ตัวเลข/สีต่อใน PowerPoint ได้ · ตารางสาเหตุยาวเกินจะแตกเป็นหน้า "(ต่อ)" ให้อัตโนมัติ</p>
+  </section>
+  </div>
 </div>
 <div class="note"><ul>
-  <li><b>เลือกเดือน</b>จากแถบเดือนด้านบน (เลื่อนซ้าย-ขวาได้) · เดือนที่ยังไม่มีข้อมูลเหตุการณ์จะเป็นสีจาง</li>
+  <li><b>รองรับหลายปี</b>: เลือกปี พ.ศ. (2564 → ปีล่าสุด เพิ่มเองอัตโนมัติเมื่อมีข้อมูลปีใหม่) แล้วเลือกเดือน · สลับได้ว่าจะดูแบบปีปฏิทิน หรือปีงบ (ต.ค.–ก.ย.) · เดือนที่ยังไม่มีข้อมูลเป็นสีจาง</li>
+  <li><b>ปรับแต่งสีได้อิสระทุกจุด</b> (ปุ่ม 🎨): สายเหนือ / สายตะวันตก / <b>ทั้งสองสาย = แดงเข้มสุดเป็นค่าเริ่มต้น</b> / เส้นสัญญาจ้าง / หัวตาราง / แถวสลับ / ตัวเลขเน้น / พื้นหลัง + ชุดสีสำเร็จรูป + คืนค่าเริ่มต้น</li>
+  <li><b>ปรับความกว้างได้</b>: ทุกการ์ดมีปุ่ม ½ · ⅔ · เต็ม (และจับขอบขวาลากได้) การ์ดที่แคบจะวางคู่กันอัตโนมัติ เช่น แผนการเดินรถ <b>สายเหนือ + สายตะวันตก วางคู่กัน</b> ไม่ยืดแล้ว · ปรับความกว้างหน้า / ความสูงกราฟ / ความกว้างแท่งกราฟได้</li>
+  <li><b>สถิติย้อนหลัง 13 เดือน</b>: แบบเดิม (แท็บ) + ปุ่ม <b>"⤢ ขยายดูทุกกราฟ"</b> กางออกเป็น 4 กราฟละเอียดแบบสไลด์ 8–12 มีตัวเลขบนทุกแท่ง กดอีกครั้งยุบกลับ · เลือกช่วงได้ (13 เดือนล่าสุด / ปีงบ / ทั้งหมด)</li>
   <li>เนื้อหาเรียงตามสไลด์: ระดับการให้บริการ → แผนการเดินรถ/ความถี่ → สถิติ 13 เดือน (ตรงต่อเวลา/น่าเชื่อถือ/ความพร้อม/รวม 2 สาย ใช้แท็บแทน 4 สไลด์) → การเปลี่ยนตารางเดินรถ → <b>สาเหตุความล่าช้าและการยกเลิก</b> → Line Load / Load Factor</li>
   <li><b>ตารางสาเหตุ</b>: หัวตาราง 12 คอลัมน์เหมือน PPT เป๊ะ, แก้ชื่อหัวได้, เพิ่ม/ลบ/สลับแถวได้, ตัวกรอง (ยกเลิกมาก ล่าช้ามาก สาย ประเภทสาเหตุ) + ค้นหา + เรียงลำดับ, แถว "รวม" คำนวณเอง</li>
   <li><b>นำออก PNG</b> = ภาพตารางคมชัด · <b>นำออก PPT</b> = สไลด์หน้าตาแบบไฟล์ต้นฉบับ (หัวข้อแดง, ตารางหัวแดงขอบมน, เลขหน้า, แถบโลโก้) ถ้าข้อความยาวเกินจะแตกเป็น "(ต่อ)" สไลด์ถัดไปเหมือนไฟล์เดิม · ปุ่มบนหัวหน้าเว็บดาวน์โหลด<b>ทั้งรายงาน</b>เป็น .pptx</li>
@@ -508,15 +617,38 @@ h1{font-size:42px;line-height:1.2;margin:14px 0 10px;font-weight:800}
 <div style="height:40px"></div>
 
 <script>
-// กราฟตัวอย่าง 13 เดือน (ตรงต่อเวลา 10 นาที)
-(function(){
-  const m=['พ.ย.68','ธ.ค.68','ม.ค.69','ก.พ.69','มี.ค.69','เม.ย.69','พ.ค.69','มิ.ย.69','ก.ค.69','ส.ค.69','ก.ย.69','ต.ค.69','พ.ย.69'];
-  const n=[99.94,100,99.93,100,100,99.83,99.96,100,99.96,99.96,98.86,99.93,98.35];
-  const w=[100,100,100,100,100,100,100,100,99.97,100,99.31,100,100];
-  const box=document.querySelector('#trend .bars');
-  const h=v=>((v-90)/10*100)+'%';
-  m.forEach((x,i)=>{box.insertAdjacentHTML('beforeend',`<div class="g"><i style="height:${h(n[i])}"></i><i class="w" style="height:${h(w[i])}"></i><span>${x}</span></div>`)});
-})();
+// กราฟ 13 เดือน (ข้อมูลจากไฟล์ PPT)
+const M=['พ.ย.68','ธ.ค.68','ม.ค.69','ก.พ.69','มี.ค.69','เม.ย.69','พ.ค.69','มิ.ย.69','ก.ค.69','ส.ค.69','ก.ย.69','ต.ค.69','พ.ย.69'];
+const D={
+  pN:[99.94,100,99.93,100,100,99.83,99.96,100,99.96,99.96,98.86,99.93,98.35], pW:[100,100,100,100,100,100,100,100,99.97,100,99.31,100,100],
+  rN:[100,100,99.95,100,100,99.93,100,100,99.98,100,98.88,99.96,98.35], rW:[100,100,100,100,100,100,100,100,100,100,99.31,100,100],
+  aN:Array(13).fill(100), aW:Array(13).fill(100),
+  tP:[99.97,100,99.96,100,100,99.88,99.98,100,99.97,99.98,99.04,99.96,99.0], tR:[100,100,99.97,100,100,99.95,100,100,99.99,100,99.05,99.98,99.0], tA:Array(13).fill(100)};
+function chart(el,series,{min=90,labels=false,vertical=false}={}){
+  const h=v=>Math.max(0,(v-min)/(100-min)*100)+'%';
+  let html='';
+  for(let k=0;k<=4;k++){const v=min+(100-min)*k/4,t=100-k*25;html+=`<span class="ax" style="top:${t}%">${+v.toFixed(1)}</span><div class="gl" style="top:${t}%"></div>`}
+  html+=`<div class="line95" style="top:${100-(95-min)/(100-min)*100}%"><em>95</em></div><div class="bars">`;
+  M.forEach((m,i)=>{html+='<div class="g">'+series.map(s=>`<i style="height:${h(s.d[i])};background:var(${s.c})">${labels?`<em>${+s.d[i].toFixed(2)}</em>`:''}</i>`).join('')+`<span>${m}</span></div>`});
+  el.innerHTML=html+'</div>'; el.classList.toggle('v',vertical);
+}
+chart(document.getElementById('trend'),[{d:D.pN,c:'--c-north'},{d:D.pW,c:'--c-west'}]);
+const all=[
+  ['สถิติความตรงต่อเวลา – ทั้ง 2 สาย','ขบวนรถล่าช้าไม่เกิน 10 นาที (%)',[{d:D.pN,c:'--c-north',n:'สายเหนือ'},{d:D.pW,c:'--c-west',n:'สายตะวันตก'}]],
+  ['สถิติความน่าเชื่อถือในการให้บริการ – ทั้ง 2 สาย','ตามจำนวนเที่ยว (%)',[{d:D.rN,c:'--c-north',n:'สายเหนือ'},{d:D.rW,c:'--c-west',n:'สายตะวันตก'}]],
+  ['สถิติความพร้อมของรถไฟฟ้า – ทั้ง 2 สาย','ตามจำนวนขบวน (%)',[{d:D.aN,c:'--c-north',n:'สายเหนือ'},{d:D.aW,c:'--c-west',n:'สายตะวันตก'}]],
+  ['ตรงต่อเวลา · น่าเชื่อถือ · ความพร้อม – รวม 2 สาย','ภาพรวม 3 ดัชนี (%)',[{d:D.tP,c:'--c-north',n:'ตรงต่อเวลา'},{d:D.tR,c:'--c-west',n:'น่าเชื่อถือ'},{d:D.tA,c:'--c-total',n:'ความพร้อม'}]]];
+document.getElementById('trendAll').innerHTML=all.map((a,i)=>`<div class="subchart"><div class="card-head"><div><h3>${a[0]}</h3><p>${a[1]} · 1 พ.ย. 68 – 30 พ.ย. 69</p></div><div class="right"><span class="pill">PNG</span><span class="pill">ปรับแต่งกราฟ</span></div></div><div class="chart" id="ta${i}"></div><div class="legend">${a[2].map(s=>`<span><i style="background:var(${s.c})"></i>${s.n}</span>`).join('')}<span><i class="dash"></i>สัญญาจ้าง 95%</span></div></div>`).join('');
+all.forEach((a,i)=>chart(document.getElementById('ta'+i),a[2],{labels:true,vertical:true}));
+function toggleTrend(b){const c=document.getElementById('trendCard');c.classList.toggle('expanded');b.textContent=c.classList.contains('expanded')?'⤡ ยุบกลับ':'⤢ ขยายดูทุกกราฟ'}
+function sz(b,n){const c=b.closest('.card');c.classList.remove('s6','s8','s12');c.classList.add('s'+n);b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))}
+// สี
+const root=document.documentElement;
+function syncColors(){document.querySelectorAll('.cp input').forEach(i=>{root.style.setProperty(i.dataset.var,i.value);i.parentNode.querySelector('code').textContent=i.value.toUpperCase()})}
+document.querySelectorAll('.cp input').forEach(i=>{i.dataset.def=i.value;i.addEventListener('input',syncColors)});
+function resetColors(){document.querySelectorAll('.cp input').forEach(i=>i.value=i.dataset.def);syncColors()}
+function preset(c){['--c-north','--c-west','--c-total'].forEach((v,k)=>document.querySelector(`.cp input[data-var="${v}"]`).value=c[k]);syncColors()}
+syncColors();
 // ตัวเลขวิ่ง: เร็วแล้วค่อย ๆ ช้าลง (easeOutExpo)
 (function(){
   const ease=t=>t===1?1:1-Math.pow(2,-10*t);
