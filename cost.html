@@ -13,6 +13,7 @@
     <!-- CSS -->
     <link rel="stylesheet" href="css/cost.css" />
     <link rel="stylesheet" href="css/theme.css" />
+    <link rel="stylesheet" href="css/nav.css" />
     <link rel="stylesheet" href="css/chart-tools.css" />
     <link rel="stylesheet" href="css/table-tools.css" />
     <link rel="stylesheet" href="css/chart-info.css" />
@@ -31,7 +32,7 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/chartjs-plugin-datalabels/2.2.0/chartjs-plugin-datalabels.min.js"></script>
 </head>
 
-<body>
+<body data-page="cost">
 
     <!-- =====================================================
          HERO : สรุปใจความสำคัญของช่วงที่เลือก (เขียนโดย JS)
@@ -49,10 +50,7 @@
                 </div>
 
                 <div class="topbar-actions">
-                    <a class="back-link" href="index.html">
-                        <span aria-hidden="true">←</span>
-                        กลับหน้า Dashboard
-                    </a>
+                    <div data-site-nav></div>
                     <button type="button" class="theme-toggle" data-theme-toggle aria-label="เปลี่ยนเป็นโหมดมืด" title="โหมดมืด">
                         <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
                         <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
@@ -102,6 +100,36 @@
              KPI
         ====================================================== -->
         <section class="kpis" id="kpiGrid" aria-label="ตัวชี้วัดหลัก"></section>
+
+        <!-- =====================================================
+             ตารางสรุป
+        ====================================================== -->
+        <section class="card" data-info="cc-table">
+            <header class="card-head">
+                <div>
+                    <h2>ตารางสรุปรายปีงบประมาณ</h2>
+                    <p id="tableNote">หน่วยอยู่ใต้ชื่อคอลัมน์ · ส่งออก Excel เป็นบาทเต็ม</p>
+                </div>
+                <div class="ct-actions">
+                    <button type="button" class="ct-btn" id="tablePngBtn" title="ดาวน์โหลดตารางเป็นรูป PNG คมชัด">
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>
+                        <span>โหลดรูป PNG</span>
+                    </button>
+                    <button type="button" class="ct-btn" id="tableToolsBtn" aria-haspopup="dialog" aria-expanded="false">
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>
+                        <span>ปรับแต่งตาราง</span>
+                    </button>
+                </div>
+            </header>
+
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead id="tableHead"></thead>
+                    <tbody id="tableBody"></tbody>
+                    <tfoot id="tableFoot"></tfoot>
+                </table>
+            </div>
+        </section>
 
         <!-- =====================================================
              แนวโน้มต้นทุนรวม
@@ -267,11 +295,12 @@
         <!-- =====================================================
              รายการต้นทุนเชิงลึก
         ====================================================== -->
-        <section class="card" data-info="cc-drill">
-            <header class="card-head">
-                <div>
+        <section class="card drill-card" data-info="cc-drill" data-collapse="cost-drill">
+            <header class="card-head" data-collapse-toggle>
+                <button type="button" class="collapse-chev" aria-label="พับ / ขยาย"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+                <div class="drill-title">
                     <h2>เจาะลึกรายการต้นทุน</h2>
-                    <p>รายการที่ใช้เงินมากที่สุด และรายการที่เปลี่ยนแปลงมากที่สุด</p>
+                    <p>รายการที่ใช้เงินมากที่สุด และรายการที่เปลี่ยนแปลงมากที่สุด · <span class="collapse-hint">กดหัวการ์ดเพื่อพับ / ขยาย</span></p>
                 </div>
 
                 <div class="drill-year">
@@ -280,6 +309,9 @@
                 </div>
             </header>
 
+            <div class="peek collapse-peek" id="drillPeek"></div>
+
+            <div class="collapse-body">
             <div class="tabs" id="drillTabs" role="tablist"></div>
 
             <div class="drill">
@@ -294,37 +326,9 @@
                     <div class="movers" id="movers"></div>
                 </div>
             </div>
-        </section>
-
-        <!-- =====================================================
-             ตารางสรุป
-        ====================================================== -->
-        <section class="card" data-info="cc-table">
-            <header class="card-head">
-                <div>
-                    <h2>ตารางสรุปรายปีงบประมาณ</h2>
-                    <p id="tableNote">หน่วยอยู่ใต้ชื่อคอลัมน์ · ส่งออก Excel เป็นบาทเต็ม</p>
-                </div>
-                <div class="ct-actions">
-                    <button type="button" class="ct-btn" id="tablePngBtn" title="ดาวน์โหลดตารางเป็นรูป PNG คมชัด">
-                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>
-                        <span>โหลดรูป PNG</span>
-                    </button>
-                    <button type="button" class="ct-btn" id="tableToolsBtn" aria-haspopup="dialog" aria-expanded="false">
-                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>
-                        <span>ปรับแต่งตาราง</span>
-                    </button>
-                </div>
-            </header>
-
-            <div class="table-wrap">
-                <table class="data-table">
-                    <thead id="tableHead"></thead>
-                    <tbody id="tableBody"></tbody>
-                    <tfoot id="tableFoot"></tfoot>
-                </table>
             </div>
         </section>
+
 
         <!-- แจ้งปัญหาโหลดข้อมูล -->
         <section class="card load-error" id="loadError" hidden>
@@ -345,6 +349,7 @@
         </div>
     </footer>
 
+    <script src="js/site.js"></script>
     <script src="js/chart-labels.js"></script>
     <script src="js/chart-tools.js"></script>
     <script src="js/chart-info.js"></script>

@@ -234,6 +234,9 @@
         bindEvents();
         render();
 
+        // ตัวเลขวิ่งตอนเปิดหน้า
+        if (window.SiteFX) window.SiteFX.countUpAll(".kpi-main strong, .recovery strong");
+
         // เปลี่ยนธีมสว่าง/มืด → วาดกราฟใหม่ด้วยสีของธีมนั้น
         window.addEventListener("themechange", render);
 
@@ -1464,6 +1467,9 @@
             more.hidden = true;
         }
 
+        /* --- สรุปย่อตอนพับการ์ด --- */
+        renderDrillPeek(cur, prev);
+
         /* --- เปลี่ยนแปลงมากที่สุด --- */
         const box = $("movers");
 
@@ -1494,6 +1500,26 @@
         box.innerHTML =
             '<div class="mv-col"><h4><i class="up">▲</i> เพิ่มขึ้นมากสุด <small>ล้านบาท</small></h4><ul>' + list(ups, "up", "+") + "</ul></div>" +
             '<div class="mv-col"><h4><i class="down">▼</i> ลดลงมากสุด <small>ล้านบาท</small></h4><ul>' + list(downs, "down", "−") + "</ul></div>";
+    }
+
+    /* สรุป 3 ช่องที่ยังเห็นตอนพับการ์ด "เจาะลึกรายการต้นทุน" (ไม่ขึ้นกับแท็บหมวด) */
+    function renderDrillPeek(cur, prev) {
+        const peek = $("drillPeek");
+        if (!peek) return;
+
+        const top = detailRows(cur.fiscalYear).slice().sort((a, b) => b.Amount - a.Amount)[0];
+        const changes = prev ? itemChanges(cur.fiscalYear, prev.fiscalYear, "all") : [];
+        const up = changes.filter(x => x.diff > 0).sort((a, b) => b.diff - a.diff)[0];
+        const down = changes.filter(x => x.diff < 0).sort((a, b) => a.diff - b.diff)[0];
+
+        const box = (label, name, value, cls) =>
+            '<div class="peek-box"><small>' + label + '</small><b title="' + esc(name || "") + '">' +
+            (name ? esc(name) : "–") + '</b><em class="' + (cls || "") + '">' + (value || "") + "</em></div>";
+
+        peek.innerHTML =
+            box("ใช้เงินมากสุด · ปีงบ " + cur.fiscalYear, top && top.CostItem, top ? fmtM(top.Amount) + " ล้านบาท" : "") +
+            box(prev ? "เพิ่มขึ้นมากสุด เทียบปีงบ " + prev.fiscalYear : "เพิ่มขึ้นมากสุด", up && up.item, up ? "+" + fmtM(up.diff) + " ล้านบาท" : "ไม่มีปีก่อนหน้าให้เทียบ", "up") +
+            box(prev ? "ลดลงมากสุด เทียบปีงบ " + prev.fiscalYear : "ลดลงมากสุด", down && down.item, down ? "−" + fmtM(Math.abs(down.diff)) + " ล้านบาท" : "–", "down");
     }
 
     /* =========================================================

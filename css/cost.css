@@ -1038,3 +1038,50 @@ a:focus-visible {
     .data-table { min-width: 0; font-size: 11px; }
     * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
+
+/* =========================================================
+   9) การ์ด "เจาะลึกรายการต้นทุน" พับ/ขยายได้ (js/site.js)
+   ========================================================= */
+
+.drill-card .card-head { align-items: center; justify-content: flex-start; }
+.drill-card .drill-title { flex: 1; min-width: 0; }
+.drill-card .drill-year { margin-left: auto; }
+.drill-card.is-collapsed .card-head { margin-bottom: 14px; }
+.collapse-hint { color: var(--accent-text); font-weight: 700; }
+
+.peek {
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.peek-box {
+    flex: 1 1 220px;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 12px 16px;
+    border-radius: var(--r-md);
+    background: var(--red-25);
+    border: 1px solid var(--line);
+}
+
+.peek-box small { color: var(--mute); font-size: 12.5px; font-weight: 600; }
+.peek-box b { font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.peek-box em { font-style: normal; font-size: 13.5px; font-weight: 800; color: var(--accent-text); }
+.peek-box em.down { color: var(--good); }
+
+:root[data-theme="dark"] .peek-box { background: rgba(255, 255, 255, 0.04); }
+
+/* เมนูหลักอยู่ในแถบบนของหน้านี้ */
+.topbar-actions { gap: 10px; }
+
+@media (max-width: 760px) {
+    .topbar { flex-wrap: wrap; }
+    .topbar-actions { width: 100%; justify-content: space-between; }
+    .drill-card .card-head { flex-wrap: wrap; }
+}
+
+/* แถบเมนูย่อติดหัวจอโผล่ → เลื่อนแถบเลือกปีงบลงมาไม่ให้ทับกัน */
+.toolbar { transition: top 0.28s ease; }
+body.site-mini-on .toolbar { top: 70px; }

@@ -8,7 +8,7 @@ let onTimeChart        = null;
 let reliabilityChart   = null;
 let availabilityChart  = null;
 
-let currentMode = "month";   // month | fy | all
+let currentMode = "single";  // single | month (ช่วงเดือน) | fy | all
 
 /* load-data.js จะเรียกฟังก์ชันนี้หลังเตรียมข้อมูลเสร็จ */
 window.initDashboard = init;
@@ -31,21 +31,29 @@ function init() {
 
     const lastItem = data[data.length - 1];
 
-    document.getElementById("startMonth").value = lastItem.id;
-    document.getElementById("endMonth").value   = lastItem.id;
+    document.getElementById("singleMonth").value = lastItem.id;
+    document.getElementById("startMonth").value  = lastItem.id;
+    document.getElementById("endMonth").value    = lastItem.id;
 
+    toggleFilterFields();
     renderDashboard();
+    animateKpiNumbers();
 
-    document.getElementById("applyBtn")
-        .addEventListener("click", renderDashboard);
-
-    ["startMonth", "endMonth", "fiscalYear"].forEach(id => {
+    // เปลี่ยนค่าแล้วแสดงผลทันที (ไม่ต้องกดปุ่ม)
+    ["singleMonth", "startMonth", "endMonth", "fiscalYear"].forEach(id => {
         const element = document.getElementById(id);
 
         if (element) {
-            element.addEventListener("change", renderDashboard);
+            element.addEventListener("change", () => {
+                clearQuickActive();
+                renderDashboard();
+            });
         }
     });
+
+    bindStepButtons();
+    bindQuickButtons();
+    bindExportMenu();
 
     // เปลี่ยนธีมสว่าง/มืด หรือข้ามจุดมือถือ → วาดกราฟใหม่ให้พอดี
     window.addEventListener("themechange", renderDashboard);
@@ -103,12 +111,16 @@ function populateMonthOptions(data) {
     const startMonthSelect = document.getElementById("startMonth");
     const endMonthSelect   = document.getElementById("endMonth");
 
+    const singleMonthSelect = document.getElementById("singleMonth");
+
     startMonthSelect.innerHTML = "";
     endMonthSelect.innerHTML   = "";
+    if (singleMonthSelect) singleMonthSelect.innerHTML = "";
 
     data.forEach(item => {
         startMonthSelect.appendChild(createOption(item.id, item.month));
         endMonthSelect.appendChild(createOption(item.id, item.month));
+        if (singleMonthSelect) singleMonthSelect.appendChild(createOption(item.id, item.month));
     });
 }
 
@@ -151,6 +163,7 @@ function bindModeButtons() {
 
             currentMode = button.dataset.mode;
 
+            clearQuickActive();
             toggleFilterFields();
             renderDashboard();
         });
@@ -158,19 +171,128 @@ function bindModeButtons() {
 }
 
 function toggleFilterFields() {
-    const monthFields = ["fieldStartMonth", "fieldEndMonth"];
-    const fiscalField = document.getElementById("fieldFiscalYear");
+    const show = {
+        fieldSingleMonth: currentMode === "single",
+        fieldStartMonth:  currentMode === "month",
+        fieldEndMonth:    currentMode === "month",
+        fieldFiscalYear:  currentMode === "fy"
+    };
 
-    monthFields.forEach(id => {
+    Object.keys(show).forEach(id => {
         const element = document.getElementById(id);
 
         if (element) {
-            element.hidden = currentMode !== "month";
+            element.hidden = !show[id];
         }
     });
 
-    if (fiscalField) {
-        fiscalField.hidden = currentMode !== "fy";
+    document.querySelectorAll(".mode-btn").forEach(button => {
+        button.classList.toggle("is-active", button.dataset.mode === currentMode);
+    });
+}
+
+function setMode(mode) {
+    currentMode = mode;
+    toggleFilterFields();
+}
+
+/* ปุ่ม ‹ › เลื่อนเดือน / ปีงบ ทีละ 1 */
+function bindStepButtons() {
+    document.querySelectorAll(".filter-stepper").forEach(box => {
+        const select = box.querySelector("select");
+
+        box.querySelectorAll(".step-btn").forEach(button => {
+            button.addEventListener("click", () => {
+                const next = select.selectedIndex + Number(button.dataset.step);
+
+                if (next < 0 || next >= select.options.length) {
+                    return;
+                }
+
+                select.selectedIndex = next;
+                clearQuickActive();
+                renderDashboard();
+            });
+        });
+    });
+}
+
+/* ปุ่มลัด: เดือนล่าสุด / 3 / 12 เดือนล่าสุด / ปีงบล่าสุด */
+function bindQuickButtons() {
+    const data = window.statistics || [];
+
+    document.querySelectorAll("#filterQuick [data-quick]").forEach(button => {
+        button.addEventListener("click", () => {
+            const last = data[data.length - 1];
+            const type = button.dataset.quick;
+
+            if (type === "last1") {
+                setMode("single");
+                document.getElementById("singleMonth").value = last.id;
+            }
+            else if (type === "fyNow") {
+                setMode("fy");
+                const select = document.getElementById("fiscalYear");
+                select.selectedIndex = select.options.length - 1;
+            }
+            else {
+                const count = type === "last3" ? 3 : 12;
+                const first = data[Math.max(0, data.length - count)];
+
+                setMode("month");
+                document.getElementById("startMonth").value = first.id;
+                document.getElementById("endMonth").value   = last.id;
+            }
+
+            clearQuickActive();
+            button.classList.add("is-active");
+            renderDashboard();
+        });
+    });
+
+    const first = document.querySelector('#filterQuick [data-quick="last1"]');
+    if (first) first.classList.add("is-active");
+}
+
+function clearQuickActive() {
+    document.querySelectorAll("#filterQuick [data-quick]").forEach(button => {
+        button.classList.remove("is-active");
+    });
+}
+
+/* ปุ่ม "นำออก ▾" เปิดเมนู PDF / Excel */
+function bindExportMenu() {
+    const toggle = document.getElementById("exportToggle");
+    const pop    = document.querySelector("#exportMenu .export-pop");
+
+    if (!toggle || !pop) {
+        return;
+    }
+
+    const close = () => {
+        pop.hidden = true;
+        toggle.setAttribute("aria-expanded", "false");
+    };
+
+    toggle.addEventListener("click", event => {
+        event.stopPropagation();
+        pop.hidden = !pop.hidden;
+        toggle.setAttribute("aria-expanded", String(!pop.hidden));
+    });
+
+    pop.addEventListener("click", close);
+    document.addEventListener("click", event => {
+        if (!event.target.closest("#exportMenu")) close();
+    });
+    document.addEventListener("keydown", event => {
+        if (event.key === "Escape") close();
+    });
+}
+
+/* ตัวเลขวิ่งตอนเปิดหน้า (เฉพาะครั้งแรก) */
+function animateKpiNumbers() {
+    if (window.SiteFX) {
+        window.SiteFX.countUpAll(".total-box-value, .sub-metric strong");
     }
 }
 
@@ -191,6 +313,12 @@ function getSelectedRangeData() {
         return data.filter(item =>
             String(getFiscalYear(item.id)) === String(selectedYear)
         );
+    }
+
+    if (currentMode === "single") {
+        const id = document.getElementById("singleMonth").value;
+
+        return data.filter(item => item.id === id);
     }
 
     const startIndex = data.findIndex(

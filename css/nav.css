@@ -1,0 +1,191 @@
+/* =========================================================
+   nav.css  —  เมนูหลักใช้ร่วมทุกหน้า (คู่กับ js/site.js)
+   + แถบเมนูย่อติดหัวจอ + การ์ดพับ/ขยาย
+   ========================================================= */
+
+.site-nav-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+}
+
+.site-nav {
+    display: flex;
+    gap: 4px;
+    padding: 5px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    backdrop-filter: blur(14px);
+}
+
+.site-nav-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 9px 16px;
+    border-radius: 999px;
+    color: #ffffff;
+    text-decoration: none;
+    font-family: inherit;
+    font-size: 14.5px;
+    font-weight: 700;
+    white-space: nowrap;
+    transition: background 0.18s ease, color 0.18s ease;
+}
+
+.site-nav-link:hover { background: rgba(255, 255, 255, 0.14); }
+
+.site-nav-link.is-active {
+    background: #ffffff;
+    color: #8f0a20;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+}
+
+.site-nav svg,
+.site-admin svg,
+.site-top svg,
+.collapse-chev svg {
+    width: 17px;
+    height: 17px;
+    flex-shrink: 0;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.site-admin {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    height: 42px;
+    padding: 0 16px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    background: rgba(255, 255, 255, 0.1);
+    color: #ffffff;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 700;
+    white-space: nowrap;
+    transition: background 0.18s ease;
+}
+
+.site-admin:hover { background: rgba(255, 255, 255, 0.22); }
+.site-admin.is-active { background: #ffffff; color: #8f0a20; }
+
+/* ---------- แถบย่อติดหัวจอ ---------- */
+
+.site-mini {
+    position: fixed;
+    top: 10px;
+    left: 50%;
+    z-index: 900;
+    transform: translate(-50%, -140%);
+    transition: transform 0.28s ease;
+    width: min(1100px, calc(100% - 20px));
+    pointer-events: none;
+}
+
+.site-mini.is-shown { transform: translate(-50%, 0); pointer-events: auto; }
+
+.site-mini-inner {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 8px 6px 10px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #4a0510 0%, #8f0a20 55%, #c8102e 100%);
+    box-shadow: 0 12px 32px rgba(74, 5, 16, 0.35);
+}
+
+.site-mini-brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #ffffff;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 700;
+    margin-right: auto;
+}
+
+.site-mini-brand b {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 12px;
+    background: #ffffff;
+    color: #8f0a20;
+    font-size: 12.5px;
+    font-weight: 900;
+}
+
+.site-mini .site-nav { padding: 3px; }
+.site-mini .site-nav-link { padding: 7px 13px; font-size: 13.5px; }
+.site-mini .site-admin { height: 36px; padding: 0 11px; }
+
+.site-top {
+    width: 36px;
+    height: 36px;
+    display: grid;
+    place-items: center;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    background: rgba(255, 255, 255, 0.1);
+    color: #ffffff;
+    cursor: pointer;
+}
+
+/* ---------- การ์ดพับ/ขยาย ---------- */
+
+.collapse-chev {
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+    display: inline-grid;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    background: var(--red-50, #fdeeef);
+    color: var(--red, #c8102e);
+    cursor: pointer;
+    transition: transform 0.25s ease, background 0.18s ease;
+}
+
+.collapse-chev:hover { filter: brightness(0.96); }
+.is-collapsed .collapse-chev { transform: rotate(-90deg); }
+[data-collapse-toggle] { cursor: pointer; }
+.is-collapsed .collapse-body { display: none !important; }
+.collapse-peek { display: none; }
+.is-collapsed .collapse-peek { display: flex; }
+
+:root[data-theme="dark"] .collapse-chev { background: rgba(255, 120, 140, 0.14); color: #ff9aa8; }
+
+/* ---------- มือถือ ---------- */
+
+@media (max-width: 1100px) {
+    .site-mini-brand span { display: none; }
+}
+
+@media (max-width: 900px) {
+    .site-nav-link span { display: none; }
+    .site-nav-link.is-active span { display: inline; }
+    .site-mini .site-nav-link.is-active span { display: none; }
+}
+
+@media (max-width: 560px) {
+    .site-nav-wrap { width: 100%; justify-content: space-between; }
+    .site-admin span { display: none; }
+    .site-admin { width: 42px; padding: 0; justify-content: center; }
+}
+
+@media print {
+    .site-nav-wrap, .site-mini { display: none !important; }
+}
