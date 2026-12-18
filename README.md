@@ -202,14 +202,14 @@ token เก็บใน localStorage ของเบราว์เซอร์
 
 ควรให้ชื่อ `CostItem` ตรงกันในทุกปี เพื่อให้ส่วน "เปลี่ยนแปลงมากที่สุด" เทียบข้ามปีได้ถูกต้อง
 
-**ข้อมูล LOS** – `data/los-data.xlsx` (คำอธิบายแต่ละชีตอยู่ในชีต `README` ของไฟล์)
+**ข้อมูล LOS** – `data/los-data.xlsx` (คำอธิบายแต่ละชีตอยู่ในชีต `README` ของไฟล์) · มีข้อมูล ม.ค. 2565 – พ.ย. 2569 (ยกเว้น ก.ย. 2566)
 
 | ชีต | เนื้อหา |
 |---|---|
 | `Plan`, `Headway` | แผนเดินรถ / ความถี่ · กรอกใหม่เฉพาะเดือนที่แผนเปลี่ยน (`FromMonth`) |
 | `ScheduleChange` | การเปลี่ยนตารางเดินรถ (`Month, Date, Plan, Cause`) |
-| `Incidents` | เหตุการณ์ล่าช้า/ยกเลิก (`Month, Date, Time, Line, ... Cause, Delayed, Cancelled, DelayMin, Category`) |
-| `LineLoad`, `LineLoadInfo` | Line Load แต่ละช่วงสถานี + Max Capacity / ช่วงเวลา |
+| `Incidents` | เหตุการณ์ล่าช้า/ยกเลิก (`Month, Date, Time, Line, ... Cause, Delayed, Cancelled, DelayMin, Category`) · `Delayed` ว่าง = รายงานไม่ได้แยกจำนวนเที่ยวล่าช้า (ม.ค.–พ.ค. 2565) |
+| `LineLoad`, `LineLoadInfo` | Line Load แต่ละช่วงสถานี + Max Capacity / ช่วงเวลาเร่งด่วน (ตามไฟล์รายงานแต่ละเดือน) · `Basis` = `peak` (ชั่วโมงเร่งด่วน ตั้งแต่ ต.ค. 2567) หรือ `month` (ผู้โดยสารสะสมทั้งเดือน รูปแบบก่อนหน้า) · `LoadUp/LoadDown/LFUp/LFDown` = ค่าสรุป % ทั้งเดือนของรูปแบบเดิม |
 | `LoadFactor` | Load Factor รายชั่วโมง (`Up, Down` เป็นทศนิยม 0–1, `Peak` = 1 ช่วงเร่งด่วน) |
 | `Headers` | ชื่อหัวตารางที่แก้บนหน้าเว็บ |
 

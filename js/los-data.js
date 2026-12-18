@@ -9,7 +9,8 @@
      Incidents      Month, Date, Time, Line, FromStation, FromSide, To, ToStation, ToSide,
                     Cause, Delayed, Cancelled, DelayMin, Category
      LineLoad       Month, Line, Order, Label, Down, Up
-     LineLoadInfo   Month, Line, MaxCapacity, DownTime, UpTime
+     LineLoadInfo   Month, Line, MaxCapacity, DownTime, UpTime, Basis, LoadUp, LoadDown, LFUp, LFDown
+                    (Basis = peak: ผู้โดยสารช่วงเร่งด่วน คน/ชม. · month: ผู้โดยสารสะสมทั้งเดือน รายงานปี 2565–2567)
      LoadFactor     Month, Line, DayType, Period, Up, Down, Peak
      Headers        Table, Key, Label      (ชื่อหัวตารางที่แก้บนหน้าเว็บ)
 
@@ -28,14 +29,14 @@
         Incidents: ["Month", "Date", "Time", "Line", "FromStation", "FromSide", "To", "ToStation", "ToSide",
             "Cause", "Delayed", "Cancelled", "DelayMin", "Category"],
         LineLoad: ["Month", "Line", "Order", "Label", "Down", "Up"],
-        LineLoadInfo: ["Month", "Line", "MaxCapacity", "DownTime", "UpTime"],
+        LineLoadInfo: ["Month", "Line", "MaxCapacity", "DownTime", "UpTime", "Basis", "LoadUp", "LoadDown", "LFUp", "LFDown"],
         LoadFactor: ["Month", "Line", "DayType", "Period", "Up", "Down", "Peak"],
         Headers: ["Table", "Key", "Label"]
     };
 
     var NUMERIC = {
         TravelMin: 1, Trains: 1, TripsPerDay: 1, HeadwayMin: 1, Delayed: 1, Cancelled: 1, DelayMin: 1,
-        Order: 1, Down: 1, Up: 1, MaxCapacity: 1, Peak: 1
+        Order: 1, Down: 1, Up: 1, MaxCapacity: 1, Peak: 1, LoadUp: 1, LoadDown: 1, LFUp: 1, LFDown: 1
     };
 
     /* หัวตารางมาตรฐาน (เหมือนสไลด์ PPT) — แก้ชื่อได้บนหน้าเว็บ */
@@ -170,7 +171,9 @@
         ["ตัวเลข KPI / เที่ยววิ่ง / ระยะทาง / ยกเลิก อ่านจาก ops-data.xlsx (ไม่ต้องกรอกซ้ำที่นี่)"],
         ["Plan / Headway: ใช้แถวที่ FromMonth ล่าสุดที่ไม่เกินเดือนที่เลือก (กรอกใหม่เฉพาะเมื่อแผนเปลี่ยน)"],
         ["Incidents: Cause ขึ้นบรรทัดใหม่ได้ · บรรทัด \"เที่ยววิ่งที่ยกเลิก\" / \"UP track ... :\" / \"รถเสริม :\" จะเป็นตัวหนาสีแดงให้อัตโนมัติ"],
-        ["Headers: ชื่อหัวตารางที่แก้ไว้บนหน้าเว็บ (ว่าง = ใช้ชื่อมาตรฐาน)"]
+        ["Headers: ชื่อหัวตารางที่แก้ไว้บนหน้าเว็บ (ว่าง = ใช้ชื่อมาตรฐาน)"],
+        ["LineLoadInfo.Basis: ว่าง/peak = ผู้โดยสารช่วงเวลาเร่งด่วน (คน/ชม.) · month = ผู้โดยสารสะสมทั้งเดือน (รูปแบบรายงานก่อน ต.ค. 2567) · LoadUp/LoadDown/LFUp/LFDown = ค่าสรุป % (ใส่เป็นทศนิยม เช่น 0.0731)"],
+        ["Incidents.Delayed ว่าง = รายงานเดือนนั้นไม่ได้แยกจำนวนเที่ยวที่ล่าช้า (รูปแบบรายงาน ม.ค.–พ.ค. 2565)"]
     ];
 
     function sortRows(rows, keys) {

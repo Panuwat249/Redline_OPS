@@ -882,7 +882,7 @@
                 } else if (k === "Line") {
                     html += '<td data-k="Line"' + (ed ? ' contenteditable="true"' : "") + ">" + esc(lineName(r.Line)) + "</td>";
                 } else if (k === "Delayed" || k === "Cancelled" || k === "DelayMin") {
-                    var v = r[k] || 0;
+                    var v = r[k] == null || r[k] === "" ? (k === "Delayed" && !ed ? null : 0) : r[k];   // ว่าง = รายงานไม่ได้แยกจำนวน
                     var hot = (k === "Cancelled" && v > 0) || (k === "DelayMin" && v >= state.thrDelay) || (k === "Delayed" && v > 0);
                     html += '<td class="n' + (hot ? " hot" : "") + '" data-k="' + k + '"' + (ed ? ' contenteditable="true" inputmode="numeric"' : "") + ">" + fmt(v) + "</td>";
                 } else {
@@ -901,7 +901,7 @@
             var src = ed ? all : rows;
             var label = (!ed && rows.length !== all.length) ? "รวม (ตามตัวกรอง " + rows.length + " จาก " + all.length + " รายการ)" : "รวม";
             html += '<tr class="sum"><td colspan="9">' + label + "</td>" +
-                '<td class="n">' + fmt(sum(src, "Delayed")) + '</td><td class="n hot">' + fmt(sum(src, "Cancelled")) + '</td><td class="n">' + fmt(sum(src, "DelayMin")) + "</td>" +
+                '<td class="n">' + (src.some(function (r) { return r.Delayed != null && r.Delayed !== ""; }) ? fmt(sum(src, "Delayed")) : "–") + '</td><td class="n hot">' + fmt(sum(src, "Cancelled")) + '</td><td class="n">' + fmt(sum(src, "DelayMin")) + "</td>" +
                 (ed ? '<td class="act"></td>' : "") + "</tr>";
         }
         html += "</tbody>";
@@ -990,6 +990,11 @@
             .sort(function (a, b) { return (a.Order || 0) - (b.Order || 0); });
         var info = D.forMonth(model.lineLoadInfo, state.month).filter(function (r) { return r.Line === state.llLine; })[0] || {};
         var has = rows.some(function (r) { return r.Down != null || r.Up != null; });
+        var monthly = String(info.Basis || "").toLowerCase() === "month";
+        $("#llTitle").textContent = monthly ? "Line Load ผู้โดยสารสะสมรายช่วงสถานี" : "Line Load ช่วงเวลาเร่งด่วน";
+        $("#llNote").textContent = monthly
+            ? "ผู้โดยสารสะสมทั้งเดือนในแต่ละช่วงสถานี (รูปแบบรายงานก่อน ต.ค. 2567) · ไม่รวม EMV Contactless gate"
+            : "คำนวณเฉพาะผู้โดยสารที่เข้าระบบผ่าน AFC ของรถไฟฟ้าสายสีแดง ไม่รวม EMV Contactless gate";
         $("#llEmpty").hidden = has;
         $("#llCard .ll-body").hidden = !has;
         if (!has) return;
@@ -1015,8 +1020,8 @@
             data: {
                 labels: segs.map(function (s) { return s.label; }),
                 datasets: [
-                    Object.assign({ label: "Down (เข้าเมือง " + (info.DownTime || "") + ")", data: segs.map(function (s) { return s.down; }), backgroundColor: cssVar("--c-total", "llCard") }, llBar),
-                    Object.assign({ label: "Up (ออกเมือง " + (info.UpTime || "") + ")", data: segs.map(function (s) { return s.up; }), backgroundColor: cssVar("--c-north", "llCard") }, llBar)
+                    Object.assign({ label: monthly ? "Down (เข้าเมือง)" : "Down (เข้าเมือง " + (info.DownTime || "") + ")", data: segs.map(function (s) { return s.down; }), backgroundColor: cssVar("--c-total", "llCard") }, llBar),
+                    Object.assign({ label: monthly ? "Up (ออกเมือง)" : "Up (ออกเมือง " + (info.UpTime || "") + ")", data: segs.map(function (s) { return s.up; }), backgroundColor: cssVar("--c-north", "llCard") }, llBar)
                 ]
             },
             plugins: window.ChartDataLabels ? [window.ChartDataLabels] : [],
@@ -1030,7 +1035,7 @@
                 },
                 scales: {
                     x: { grid: { display: false }, ticks: { color: ax.tick, font: { family: "Sarabun", size: 11.5 }, maxRotation: 0, autoSkip: false } },
-                    y: { beginAtZero: true, grid: { color: ax.grid }, ticks: { color: ax.tick }, title: { display: true, text: "ผู้โดยสาร (คน/ชม.)", color: ax.tick } }
+                    y: { beginAtZero: true, grid: { color: ax.grid }, ticks: { color: ax.tick }, title: { display: true, text: monthly ? "ผู้โดยสารสะสมทั้งเดือน (คน)" : "ผู้โดยสาร (คน/ชม.)", color: ax.tick } }
                 }
             }
         });
@@ -1046,6 +1051,18 @@
             if (!m) return "";
             return '<div class="ll-box"><small>' + title + " · " + esc(time || "") + "</small><b>" + (cap ? fmt(m.v / cap * 100, 2) + "%" : fmt(m.v)) + "</b><span>" + fmt(m.v) + " คน · ช่วง " + esc(m.at) + "</span></div>";
         };
+        if (monthly) {
+            var pc = function (v) { return v == null ? "–" : fmt(v * 100, 2) + "%"; };
+            var mbox = function (title, m) {
+                return m ? '<div class="ll-box"><small>' + title + "</small><b>" + fmt(m.v) + "</b><span>คน/เดือน · ช่วง " + esc(m.at) + "</span></div>" : "";
+            };
+            $("#llSide").innerHTML =
+                '<div class="ll-box dark"><small>' + (info.LoadUp != null || info.LoadDown != null ? "Line Load (สรุปทั้งเดือน)" : "ผู้โดยสารสะสมทั้งเดือน") + "</small><b>" +
+                (info.LoadUp != null || info.LoadDown != null ? pc(Math.max(info.LoadUp || 0, info.LoadDown || 0)) : fmt(Math.max(d ? d.v : 0, u ? u.v : 0))) +
+                "</b><span>Up " + pc(info.LoadUp) + " · Down " + pc(info.LoadDown) + "<br>Load Factor Up " + pc(info.LFUp) + " · Down " + pc(info.LFDown) + "</span></div>" +
+                mbox("สูงสุดขาเข้า (Down)", d) + mbox("สูงสุดขาออก (Up)", u);
+            return;
+        }
         $("#llSide").innerHTML =
             '<div class="ll-box dark"><small>ความจุสูงสุด (Max Capacity)</small><b>' + fmt(cap) + "</b><span>คน/ชั่วโมง/ทิศทาง</span></div>" +
             box("Max Line Load ขาเข้า (Down)", d, info.DownTime) + box("Max Line Load ขาออก (Up)", u, info.UpTime);
@@ -1064,6 +1081,13 @@
         });
         var has = rows.length > 0;
         $("#lfEmpty").hidden = has;
+        if (!has) {
+            var lfi = D.forMonth(model.lineLoadInfo, state.month).filter(function (r) { return r.Line === state.lfLine; })[0];
+            var p2 = function (v) { return v == null ? "–" : fmt(v * 100, 2) + "%"; };
+            $("#lfEmpty").textContent = lfi && (lfi.LFUp != null || lfi.LFDown != null)
+                ? "รายงานเดือนนี้ไม่มีกราฟ Load Factor รายชั่วโมง · ค่าสรุปทั้งเดือน " + (state.lfLine === "West" ? "สายตะวันตก" : "สายเหนือ") + ": Up " + p2(lfi.LFUp) + " · Down " + p2(lfi.LFDown)
+                : "ยังไม่มีข้อมูล Load Factor ของเดือนนี้ · เพิ่มได้ที่หน้า \"จัดการข้อมูล\"";
+        }
         $("#lfCard .chart-box").hidden = !has;
         if (!has) return;
 

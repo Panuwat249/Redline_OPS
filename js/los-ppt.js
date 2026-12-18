@@ -640,7 +640,8 @@
             var rows = LOSData.forMonth(model.lineLoad, month).filter(function (r) { return r.Line === ln; })
                 .sort(function (a, b) { return (a.Order || 0) - (b.Order || 0); });
             var info = LOSData.forMonth(model.lineLoadInfo, month).filter(function (r) { return r.Line === ln; })[0] || {};
-            if (!rows.some(function (r) { return r.Down != null || r.Up != null; })) { deck.remove(slideN); continue; }
+            // แม่แบบเป็นกราฟช่วงเวลาเร่งด่วน · รายงานรูปแบบเก่า (ผู้โดยสารสะสมทั้งเดือน) ไม่ใส่สไลด์นี้
+            if (!rows.some(function (r) { return r.Down != null || r.Up != null; }) || String(info.Basis || "").toLowerCase() === "month") { deck.remove(slideN); continue; }
             llOk[ln] = true;
             var cats = rows.map(function (r) { return r.Label || ""; });
             await deck.chart(slideN, {
