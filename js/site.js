@@ -69,6 +69,11 @@
             var shown = window.scrollY > limit;
             mini.classList.toggle("is-shown", shown);
             document.body.classList.toggle("site-mini-on", shown);
+            if (shown) {
+                /* ความสูงจริงของแถบย่อ → ให้แถบ sticky อื่นเลื่อนลงพ้นพอดี */
+                var h = Math.ceil(mini.getBoundingClientRect().height + 10);
+                document.documentElement.style.setProperty("--site-mini-h", h + "px");
+            }
         };
         window.addEventListener("scroll", onScroll, { passive: true });
         onScroll();

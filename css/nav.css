@@ -186,6 +186,11 @@
     .site-admin { width: 42px; padding: 0; justify-content: center; }
 }
 
+/* แถบเมนูย่อโผล่ → แถบ sticky ของหน้า (เช่นแถบเลือกปีงบ) เลื่อนลงไม่ให้ทับกัน */
+.toolbar, .los-sticky { transition: top 0.28s ease; }
+body.site-mini-on .toolbar,
+body.site-mini-on .los-sticky { top: calc(var(--site-mini-h, 64px) + 8px) !important; }
+
 @media print {
     .site-nav-wrap, .site-mini { display: none !important; }
 }

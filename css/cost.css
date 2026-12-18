@@ -1082,6 +1082,3 @@ a:focus-visible {
     .drill-card .card-head { flex-wrap: wrap; }
 }
 
-/* แถบเมนูย่อติดหัวจอโผล่ → เลื่อนแถบเลือกปีงบลงมาไม่ให้ทับกัน */
-.toolbar { transition: top 0.28s ease; }
-body.site-mini-on .toolbar { top: 70px; }
