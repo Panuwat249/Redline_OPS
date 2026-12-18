@@ -83,6 +83,171 @@
         });
         root.style.setProperty("--content-w", settings.width + "px");
         root.style.setProperty("--chart-h", settings.chartH + "px");
+        applyCardSettings();
+    }
+
+    /* ---------------- ปรับแต่งรายการ์ด (ปุ่ม ⚙ บนแต่ละการ์ด) ---------------- */
+
+    // [ตัวแปร CSS, ชื่อที่แสดง] · ranges: [ตัวแปร CSS, ชื่อ, min, max, ค่าเริ่มต้น] · opts: ค่าที่ใช้ใน JS
+    var TBL_COLORS = [["--c-th", "หัวตาราง / กล่องเด่น"], ["--c-row", "แถวรวม / แถวเด่น"], ["--c-hot", "ตัวเลขเด่น"]];
+    var CARD_OPTS = {
+        kpiCard: { colors: [["--c-north", "สายเหนือ"], ["--c-west", "สายตะวันตก"], ["--c-total", "ทั้งสองสาย"]],
+                   ranges: [["--tile-fs", "ขนาดตัวเลข", 18, 44, 30]] },
+        planNorth: { colors: TBL_COLORS, ranges: [["--tbl-fs", "ขนาดตัวอักษรตาราง", 11, 19, 14]] },
+        planWest: { colors: TBL_COLORS, ranges: [["--tbl-fs", "ขนาดตัวอักษรตาราง", 11, 19, 14]] },
+        trendCard: { colors: [["--c-north", "สายเหนือ / ตรงต่อเวลา"], ["--c-west", "สายตะวันตก / น่าเชื่อถือ"], ["--c-total", "ความพร้อม (กราฟรวม)"], ["--c-contract", "เส้นสัญญาจ้าง 95%"]],
+                     ranges: [["--chart-h", "ความสูงกราฟ", 200, 560, 300]], bar: true, labels: true },
+        chgCard: { colors: TBL_COLORS, ranges: [["--tbl-fs", "ขนาดตัวอักษรตาราง", 11, 19, 13]] },
+        incCard: { colors: TBL_COLORS, ranges: [["--tbl-fs", "ขนาดตัวอักษรตาราง", 11, 19, 13]] },
+        llCard: { colors: [["--c-total", "Down (เข้าเมือง)"], ["--c-north", "Up (ออกเมือง)"], ["--c-th", "กล่องความจุ"]],
+                  ranges: [["--chart-h", "ความสูงกราฟ", 200, 560, 300]], bar: true, labels: true },
+        lfCard: { colors: [["--c-north", "Up (ออกเมือง)"], ["--c-total", "Down (เข้าเมือง)"]],
+                  ranges: [["--chart-h", "ความสูงกราฟ", 200, 560, 300]] }
+    };
+
+    function cardCfg(id) {
+        settings.cards = settings.cards || {};
+        return settings.cards[id] || {};
+    }
+
+    function cardOpt(id, key, def) {
+        var c = cardCfg(id);
+        return c[key] == null ? def : c[key];
+    }
+
+    // สีที่ผู้ใช้ปรับเอง (ของการ์ด หรือทั้งหน้า) · ค่าเริ่มต้นคืน undefined
+    function customColor(name, cardId) {
+        var v = (cardCfg(cardId).vars || {})[name] || settings.colors[name];
+        return v && v.toLowerCase() !== colorDefault(name).toLowerCase() ? v : undefined;
+    }
+
+    function applyCardSettings() {
+        Object.keys(CARD_OPTS).forEach(function (id) {
+            var el = document.getElementById(id);
+            if (!el) return;
+            var o = CARD_OPTS[id];
+            var vars = cardCfg(id).vars || {};
+            o.colors.concat(o.ranges || []).forEach(function (d) {
+                var unit = d.length > 2 ? "px" : "";
+                if (vars[d[0]] != null) el.style.setProperty(d[0], vars[d[0]] + unit);
+                else el.style.removeProperty(d[0]);
+            });
+            el.classList.toggle("is-tuned", Object.keys(cardCfg(id)).length > 0);
+        });
+    }
+
+    function cardVarValue(id, name, def) {
+        var v = (cardCfg(id).vars || {})[name];
+        if (v != null) return v;
+        if (def != null) return def;
+        var c = cssVar(name);
+        return /^#[0-9a-f]{6}$/i.test(c) ? c : colorDefault(name);
+    }
+
+    function setCardValue(id, key, val, isVar) {
+        settings.cards = settings.cards || {};
+        var c = settings.cards[id] = settings.cards[id] || {};
+        if (isVar) {
+            c.vars = c.vars || {};
+            if (val == null) delete c.vars[key]; else c.vars[key] = val;
+            if (!Object.keys(c.vars).length) delete c.vars;
+        } else if (val == null) delete c[key];
+        else c[key] = val;
+        if (!Object.keys(c).length) delete settings.cards[id];
+        saveSettings();
+        applyCardSettings();
+    }
+
+    function injectCardButtons() {
+        Object.keys(CARD_OPTS).forEach(function (id) {
+            var tools = document.querySelector("#" + id + " .head-tools");
+            if (!tools || tools.querySelector(".gear")) return;
+            var b = document.createElement("button");
+            b.type = "button";
+            b.className = "pill gear";
+            b.dataset.gear = id;
+            b.title = "ปรับแต่งสีและขนาดของการ์ดนี้";
+            b.setAttribute("aria-haspopup", "dialog");
+            b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>ปรับแต่ง';
+            tools.insertBefore(b, tools.firstChild);
+        });
+    }
+
+    function closeCardPop() {
+        var pop = document.getElementById("cardPop");
+        if (pop) pop.remove();
+        $$(".gear.is-on").forEach(function (b) { b.classList.remove("is-on"); });
+    }
+
+    function openCardPop(id, btn) {
+        var wasOpen = btn.classList.contains("is-on");
+        closeCardPop();
+        if (wasOpen) return;
+        var o = CARD_OPTS[id];
+        var title = (document.querySelector("#" + id + " .card-head h2") || {}).textContent || "";
+        var h = '<div class="cp-head"><b>ปรับแต่ง · ' + esc(title) + '</b><button type="button" class="cp-x" data-pop-close aria-label="ปิด">✕</button></div>';
+        h += '<div class="cp-sec">สี</div><div class="cp-colors">' + o.colors.map(function (c) {
+            return '<label class="cp"><input type="color" data-cvar="' + c[0] + '" value="' + cardVarValue(id, c[0]) + '"><span>' + c[1] + "</span></label>";
+        }).join("") + "</div>";
+        (o.ranges || []).forEach(function (r) {
+            var v = cardVarValue(id, r[0], r[4]);
+            h += '<label class="cp-range"><span>' + r[1] + ' <em>' + v + ' px</em></span><input type="range" min="' + r[2] + '" max="' + r[3] + '" step="1" value="' + v + '" data-rvar="' + r[0] + '"></label>';
+        });
+        if (o.bar) {
+            var bw = cardOpt(id, "barW", settings.barW) || 0;
+            h += '<label class="cp-range"><span>ความกว้างแท่ง <em>' + (bw ? bw + " px" : "อัตโนมัติ") + '</em></span><input type="range" min="0" max="60" step="2" value="' + bw + '" data-opt="barW"></label>';
+        }
+        if (o.labels) {
+            h += '<label class="cp-check"><input type="checkbox" data-opt="labels"' + (cardOpt(id, "labels", true) ? " checked" : "") + "> แสดงตัวเลขบนแท่ง</label>";
+        }
+        h += '<div class="cp-foot"><button type="button" class="pill" data-pop-reset>คืนค่าเริ่มต้นการ์ดนี้</button></div>';
+
+        var pop = document.createElement("div");
+        pop.id = "cardPop";
+        pop.className = "card-pop";
+        pop.setAttribute("role", "dialog");
+        pop.dataset.card = id;
+        pop.innerHTML = h;
+        document.body.appendChild(pop);
+        btn.classList.add("is-on");
+        var r = btn.getBoundingClientRect();
+        var w = pop.offsetWidth;
+        pop.style.top = (window.scrollY + r.bottom + 8) + "px";
+        pop.style.left = Math.max(10, Math.min(window.scrollX + r.right - w, window.scrollX + document.documentElement.clientWidth - w - 10)) + "px";
+
+        var redraw = function () { if (/^(trendCard|llCard|lfCard)$/.test(id)) redrawCharts(); };
+        pop.addEventListener("input", function (e) {
+            var i = e.target;
+            if (i.dataset.cvar) {
+                var gl = cssVar(i.dataset.cvar);
+                setCardValue(id, i.dataset.cvar, i.value.toLowerCase() === gl.toLowerCase() ? null : i.value, true);
+            } else if (i.dataset.rvar) {
+                var def = o.ranges.filter(function (x) { return x[0] === i.dataset.rvar; })[0][4];
+                var n = Number(i.value);
+                setCardValue(id, i.dataset.rvar, n === def ? null : n, true);
+                i.previousElementSibling.querySelector("em").textContent = n + " px";
+            } else if (i.dataset.opt === "barW") {
+                var b = Number(i.value);
+                setCardValue(id, "barW", b === (settings.barW || 0) ? null : b);
+                i.previousElementSibling.querySelector("em").textContent = b ? b + " px" : "อัตโนมัติ";
+            } else if (i.dataset.opt === "labels") {
+                setCardValue(id, "labels", i.checked ? null : false);
+            } else return;
+            redraw();
+        });
+        pop.addEventListener("click", function (e) {
+            if (e.target.closest("[data-pop-close]")) { closeCardPop(); return; }
+            if (e.target.closest("[data-pop-reset]")) {
+                settings.cards = settings.cards || {};
+                delete settings.cards[id];
+                saveSettings();
+                applyCardSettings();
+                redraw();
+                closeCardPop();
+                openCardPop(id, btn);
+                toast("คืนค่าการ์ดนี้แล้ว");
+            }
+        });
     }
 
     /* ---------------- สถานะ ---------------- */
@@ -141,8 +306,9 @@
         toastTimer = setTimeout(function () { t.hidden = true; }, kind === "err" ? 6000 : 3200);
     }
 
-    function cssVar(name) {
-        return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || colorDefault(name);
+    function cssVar(name, el) {
+        if (typeof el === "string") el = document.getElementById(el);
+        return getComputedStyle(el || document.documentElement).getPropertyValue(name).trim() || colorDefault(name);
     }
 
     function isDark() { return document.documentElement.getAttribute("data-theme") === "dark"; }
@@ -273,6 +439,65 @@
                 (state.ymode === "fy" ? "ปีงบ " : "") + y + "</button>";
         }).join("");
         $$("#yearMode button").forEach(function (b) { b.classList.toggle("is-on", b.dataset.ymode === state.ymode); });
+        renderPeriodBar();
+    }
+
+    /* แถบเลือกปี/เดือนแบบลอย เมื่อเลื่อนหน้าลงมา */
+    function renderPeriodBar() {
+        var bar = $("#periodBar");
+        if (!bar || !state.month) return;
+        var years = [];
+        monthsWithStats().forEach(function (id) { var y = yearOf(id); if (years.indexOf(y) === -1) years.push(y); });
+        var cur = yearOf(state.month);
+        $("#pbYear").innerHTML = years.map(function (y) {
+            return '<option value="' + y + '"' + (y === cur ? " selected" : "") + ">" + (state.ymode === "fy" ? "ปีงบ " : "ปี ") + y + "</option>";
+        }).join("");
+        $("#pbMonths").innerHTML = monthsOfYear(cur).map(function (id) {
+            var has = !!statById[id];
+            return '<button type="button" data-month="' + id + '"' + (id === state.month ? ' class="is-on" aria-current="true"' : "") +
+                (has ? "" : " disabled") + ' title="' + esc(M.full(id)) + '">' + M.abbrOnly(id) + "</button>";
+        }).join("");
+        var all = monthsWithStats();
+        var i = all.indexOf(state.month);
+        $("#pbPrev").disabled = i <= 0;
+        $("#pbNext").disabled = i < 0 || i >= all.length - 1;
+        $("#pbLabel").textContent = M.full(state.month);
+        var on = $("#pbMonths .is-on"), box = $("#pbMonths");
+        if (on && box.scrollWidth > box.clientWidth) box.scrollLeft = on.offsetLeft - box.offsetLeft - box.clientWidth / 2 + on.offsetWidth / 2;
+    }
+
+    function bindPeriodBar() {
+        var bar = $("#periodBar");
+        if (!bar) return;
+        var step = function (d) {
+            var all = monthsWithStats();
+            var i = all.indexOf(state.month) + d;
+            if (i >= 0 && i < all.length) selectMonth(all[i]);
+        };
+        $("#pbPrev").addEventListener("click", function () { step(-1); });
+        $("#pbNext").addEventListener("click", function () { step(1); });
+        $("#pbMonths").addEventListener("click", function (e) {
+            var b = e.target.closest("button[data-month]");
+            if (b && !b.disabled) selectMonth(b.dataset.month);
+        });
+        $("#pbYear").addEventListener("change", function () {
+            var months = monthsOfYear(Number(this.value)).filter(function (id) { return statById[id]; });
+            if (!months.length) return;
+            var same = months.filter(function (id) { return id.slice(5) === state.month.slice(5); })[0];
+            selectMonth(same || months[months.length - 1]);
+        });
+        var strip = $("#monthStrip");
+        var update = function () {
+            var r = strip.getBoundingClientRect();
+            var show = r.bottom < 0;
+            bar.classList.toggle("is-on", show);
+            bar.setAttribute("aria-hidden", show ? "false" : "true");
+            if (!show) closePbFocus();
+        };
+        var closePbFocus = function () { if (bar.contains(document.activeElement)) document.activeElement.blur(); };
+        window.addEventListener("scroll", update, { passive: true });
+        window.addEventListener("resize", update);
+        update();
     }
 
     function renderMonthStrip() {
@@ -287,6 +512,7 @@
                 (inc ? '<span class="dot"></span>' : "") +
                 M.abbrOnly(id) + "<small>" + String(M.yearBE(id)).slice(2) + (touched[id] ? " ✎" : "") + "</small></button>";
         }).join("");
+        renderPeriodBar();
     }
 
     function renderHero() {
@@ -403,14 +629,14 @@
         var g = function (key, side) { return months.map(function (id) { var s = statById[id]; return s && s[key] ? s[key][side] : null; }); };
         if (metric === "total") {
             return [
-                { label: "ตรงต่อเวลา", data: g("onTime", "total"), color: cssVar("--c-north") },
-                { label: "น่าเชื่อถือ", data: g("reliability", "total"), color: cssVar("--c-west") },
-                { label: "ความพร้อม", data: g("availability", "total"), color: cssVar("--c-total") }
+                { label: "ตรงต่อเวลา", data: g("onTime", "total"), color: cssVar("--c-north", "trendCard") },
+                { label: "น่าเชื่อถือ", data: g("reliability", "total"), color: cssVar("--c-west", "trendCard") },
+                { label: "ความพร้อม", data: g("availability", "total"), color: cssVar("--c-total", "trendCard") }
             ];
         }
         return [
-            { label: "สายเหนือ", data: g(metric, "north"), color: cssVar("--c-north") },
-            { label: "สายตะวันตก", data: g(metric, "west"), color: cssVar("--c-west") }
+            { label: "สายเหนือ", data: g(metric, "north"), color: cssVar("--c-north", "trendCard") },
+            { label: "สายตะวันตก", data: g(metric, "west"), color: cssVar("--c-west", "trendCard") }
         ];
     }
 
@@ -433,14 +659,15 @@
         var datasets = series.map(function (s) {
             return {
                 type: "bar",
+                order: 2,
                 label: s.label,
                 data: s.data,
                 backgroundColor: s.color,
                 borderRadius: 6,
-                barThickness: settings.barW || undefined,
-                maxBarThickness: settings.barW || 34,
+                barThickness: cardOpt("trendCard", "barW", settings.barW) || undefined,
+                maxBarThickness: cardOpt("trendCard", "barW", settings.barW) || 34,
                 datalabels: {
-                    display: !!opts.labels && !many,
+                    display: !!opts.labels && !many && cardOpt("trendCard", "labels", true),
                     anchor: "end",
                     align: "end",
                     rotation: -90,
@@ -453,11 +680,12 @@
         });
         datasets.push({
             type: "line",
+            order: 0,
             label: "สัญญาจ้าง 95%",
             data: months.map(function () { return CONTRACT; }),
-            borderColor: cssVar("--c-contract"),
+            borderColor: cssVar("--c-contract", "trendCard"),
             borderDash: [6, 5],
-            borderWidth: 2,
+            borderWidth: 2.5,
             pointRadius: 0,
             datalabels: { display: false }
         });
@@ -776,13 +1004,19 @@
         });
 
         var ax = axisColors();
+        // ให้แท่ง Down/Up ของแต่ละช่วงอยู่ชิดกัน ไม่ว่าจะมีกี่ช่วง
+        var plotW = Math.max(200, ($("#llChart").parentNode.clientWidth || 800) - 80);
+        var catW = plotW / Math.max(1, segs.length);
+        var bw = cardOpt("llCard", "barW", settings.barW) || Math.round(Math.min(56, Math.max(24, catW * 0.3)));
+        var catPct = Math.min(0.86, (2 * bw + 6) / catW);
+        var llBar = { borderRadius: 5, barPercentage: 0.94, categoryPercentage: catPct, maxBarThickness: bw + 6 };
         charts.ll = new Chart($("#llChart"), {
             type: "bar",
             data: {
                 labels: segs.map(function (s) { return s.label; }),
                 datasets: [
-                    { label: "Down (เข้าเมือง " + (info.DownTime || "") + ")", data: segs.map(function (s) { return s.down; }), backgroundColor: cssVar("--c-total"), borderRadius: 5, maxBarThickness: settings.barW || 30, barThickness: settings.barW || undefined },
-                    { label: "Up (ออกเมือง " + (info.UpTime || "") + ")", data: segs.map(function (s) { return s.up; }), backgroundColor: cssVar("--c-north"), borderRadius: 5, maxBarThickness: settings.barW || 30, barThickness: settings.barW || undefined }
+                    Object.assign({ label: "Down (เข้าเมือง " + (info.DownTime || "") + ")", data: segs.map(function (s) { return s.down; }), backgroundColor: cssVar("--c-total", "llCard") }, llBar),
+                    Object.assign({ label: "Up (ออกเมือง " + (info.UpTime || "") + ")", data: segs.map(function (s) { return s.up; }), backgroundColor: cssVar("--c-north", "llCard") }, llBar)
                 ]
             },
             plugins: window.ChartDataLabels ? [window.ChartDataLabels] : [],
@@ -792,7 +1026,7 @@
                 layout: { padding: { top: 20 } },
                 plugins: {
                     legend: { position: "bottom", labels: { color: ax.tick, usePointStyle: true, boxWidth: 10, font: { family: "Sarabun", size: 13 } } },
-                    datalabels: { anchor: "end", align: "end", color: ax.label, font: { size: 10.5, weight: "700" }, formatter: function (v) { return v == null ? "" : fmt(v); }, display: segs.length <= 14 }
+                    datalabels: { anchor: "end", align: "end", color: ax.label, font: { size: 10.5, weight: "700" }, formatter: function (v) { return v == null ? "" : fmt(v); }, display: segs.length <= 14 && cardOpt("llCard", "labels", true) }
                 },
                 scales: {
                     x: { grid: { display: false }, ticks: { color: ax.tick, font: { family: "Sarabun", size: 11.5 }, maxRotation: 0, autoSkip: false } },
@@ -843,8 +1077,8 @@
             data: {
                 labels: rows.map(function (r) { return r.Period; }),
                 datasets: [
-                    { type: "line", label: "Up (ออกเมือง)", data: up, borderColor: cssVar("--c-north"), backgroundColor: cssVar("--c-north"), tension: 0.3, pointRadius: 3, borderWidth: 2.5 },
-                    { type: "line", label: "Down (เข้าเมือง)", data: down, borderColor: cssVar("--c-total"), backgroundColor: cssVar("--c-total"), tension: 0.3, pointRadius: 3, borderWidth: 2.5 },
+                    { type: "line", label: "Up (ออกเมือง)", data: up, borderColor: cssVar("--c-north", "lfCard"), backgroundColor: cssVar("--c-north", "lfCard"), tension: 0.3, pointRadius: 3, borderWidth: 2.5 },
+                    { type: "line", label: "Down (เข้าเมือง)", data: down, borderColor: cssVar("--c-total", "lfCard"), backgroundColor: cssVar("--c-total", "lfCard"), tension: 0.3, pointRadius: 3, borderWidth: 2.5 },
                     { type: "bar", label: "ช่วงเร่งด่วน", data: rows.map(function (r) { return r.Peak ? yMax : null; }), backgroundColor: isDark() ? "rgba(255,255,255,0.07)" : "rgba(27,20,22,0.07)", barPercentage: 1, categoryPercentage: 1, order: 10 }
                 ]
             },
@@ -967,8 +1201,8 @@
                 stats: stats,
                 model: model,
                 colors: {
-                    north: settings.colors["--c-north"], west: settings.colors["--c-west"], total: settings.colors["--c-total"],
-                    contract: settings.colors["--c-contract"], hot: settings.colors["--c-hot"]
+                    north: customColor("--c-north", "trendCard"), west: customColor("--c-west", "trendCard"), total: customColor("--c-total", "trendCard"),
+                    contract: customColor("--c-contract", "trendCard"), hot: customColor("--c-hot", "incCard")
                 }
             });
             downloadBlob(res.blob, res.name);
@@ -1087,8 +1321,17 @@
        ========================================================= */
 
     function bindStatic() {
+        injectCardButtons();
         applySettings();
         initSizes();
+        bindPeriodBar();
+
+        document.addEventListener("click", function (e) {
+            var g = e.target.closest("[data-gear]");
+            if (g) { e.stopPropagation(); openCardPop(g.dataset.gear, g); return; }
+            if (!e.target.closest("#cardPop")) closeCardPop();
+        }, true);
+        document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeCardPop(); });
 
         $("#yearTabs").addEventListener("click", function (e) {
             var b = e.target.closest("button[data-year]");
@@ -1284,6 +1527,14 @@
         });
 
         window.addEventListener("themechange", redrawCharts);
+        var lastW = window.innerWidth, llTimer = null;
+        window.addEventListener("resize", function () {
+            if (window.innerWidth === lastW) return;
+            lastW = window.innerWidth;
+            closeCardPop();
+            clearTimeout(llTimer);
+            llTimer = setTimeout(function () { if (state.month) renderLineLoad(); }, 250);
+        });
         window.addEventListener("beforeunload", function (e) {
             if ((state.edit.inc || state.edit.chg) && hasDraft()) { e.preventDefault(); e.returnValue = ""; }
         });

@@ -778,6 +778,41 @@
 
     var pending = null;
 
+    async function handlePpt(files) {
+        if (!window.LOSImport) { toast("ไม่พบตัวอ่าน PowerPoint", "err"); return; }
+        $("#upResult").innerHTML = '<div class="up-sum">กำลังอ่าน ' + files.length + " ไฟล์…</div>";
+        try {
+            var results = [];
+            for (var i = 0; i < files.length; i++) results.push(await LOSImport.read(await files[i].arrayBuffer(), files[i].name));
+            var model = books.los ? D.fromWorkbook(books.los) : D.empty();
+            var sum = LOSImport.merge(model, results);
+            var bad = results.filter(function (r) { return !r.month; });
+            pending = { kind: "los", bytes: D.toArrayBuffer(model), name: files.length + " ไฟล์ PowerPoint", model: model, label: sum.map(function (x) { return Mo.abbr(x.month); }).join(", ") };
+            $("#upResult").innerHTML = '<div class="up-sum"><b>ดึงข้อมูลจาก PowerPoint ' + files.length + " ไฟล์</b> → จะบันทึกลง <code>" + FILES.los + "</code>" +
+                "<table><thead><tr><th>เดือน</th><th>ไฟล์</th><th>เหตุการณ์</th><th>เปลี่ยนตาราง</th><th>Line Load</th><th>Load Factor</th><th>แผนเดินรถ</th></tr></thead><tbody>" +
+                sum.map(function (x) {
+                    return "<tr><td><b>" + Mo.full(x.month) + "</b></td><td>" + esc(x.file) + '</td><td class="add">' + x.incidents + "</td><td>" + x.changes +
+                        "</td><td>" + (x.lineLoad ? x.lineLoad + " ช่วง" : "–") + "</td><td>" + (x.loadFactor ? x.loadFactor + " ชม." : "–") + "</td><td>" + (x.plan || "เหมือนเดิม") + "</td></tr>";
+                }).join("") + "</tbody></table>" +
+                (bad.length ? '<p class="warn">⚠ หาเดือนไม่เจอ (ข้าม): ' + bad.map(function (r) { return esc(r.file); }).join(", ") + "</p>" : "") +
+                '<p class="muted">เดือนที่อยู่ในตารางนี้จะถูกแทนด้วยข้อมูลจากไฟล์ · เดือนอื่นคงเดิม · หมวดสาเหตุเดาจากข้อความ (แก้ได้ในหน้า LOS)</p>' +
+                '<div class="actions"><span class="grow"></span><button type="button" class="pill" id="upCancel">ยกเลิก</button>' +
+                '<button type="button" class="pill green" id="upXlsx">ดาวน์โหลด Excel</button><button type="button" class="pill red" id="upSave">บันทึกขึ้น GitHub</button></div></div>';
+        } catch (e) {
+            console.error(e);
+            toast("อ่าน PowerPoint ไม่สำเร็จ: " + e.message, "err");
+            $("#upResult").innerHTML = "";
+        }
+    }
+
+    function handleFiles(list) {
+        var files = Array.prototype.slice.call(list || []);
+        if (!files.length) return;
+        var ppt = files.filter(function (f) { return /\.pptx$/i.test(f.name); });
+        if (ppt.length) handlePpt(ppt);
+        else handleFile(files[0]);
+    }
+
     async function handleFile(file) {
         if (!file) return;
         try {
@@ -808,14 +843,16 @@
 
     function bindUpload() {
         var drop = $("#drop");
-        $("#upFile").addEventListener("change", function () { handleFile(this.files[0]); this.value = ""; });
+        $("#upFile").addEventListener("change", function () { handleFiles(this.files); this.value = ""; });
         ["dragenter", "dragover"].forEach(function (ev) { drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.add("is-over"); }); });
         ["dragleave", "drop"].forEach(function (ev) { drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.remove("is-over"); }); });
-        drop.addEventListener("drop", function (e) { handleFile(e.dataTransfer.files[0]); });
+        drop.addEventListener("drop", function (e) { handleFiles(e.dataTransfer.files); });
         $("#upResult").addEventListener("click", async function (e) {
             if (e.target.id === "upCancel") { pending = null; $("#upResult").innerHTML = ""; }
+            if (e.target.id === "upXlsx" && pending) { downloadBlob(pending.bytes, FILES[pending.kind].split("/").pop()); }
             if (e.target.id === "upSave" && pending) {
-                var ok = await saveOrDownload(FILES[pending.kind], pending.bytes, "อัปโหลดไฟล์ " + pending.name + " แทน " + FILES[pending.kind], e.target);
+                var msg = pending.label ? "ดึงข้อมูลรายงาน LOS จาก PowerPoint: " + pending.label : "อัปโหลดไฟล์ " + pending.name + " แทน " + FILES[pending.kind];
+                var ok = await saveOrDownload(FILES[pending.kind], pending.bytes, msg, e.target);
                 if (ok) {
                     books[pending.kind] = XLSX.read(pending.bytes, { type: "array", cellDates: true });
                     if (pending.kind === "ops") { initOps(); initLos(); }

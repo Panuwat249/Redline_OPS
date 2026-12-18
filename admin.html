@@ -8,18 +8,19 @@
     <meta name="robots" content="noindex" />
     <title>จัดการข้อมูล · Red Line</title>
 
-    <script src="js/theme.js?v=20261218a"></script>
+    <script src="js/theme.js?v=20261218b"></script>
 
-    <link rel="stylesheet" href="css/theme.css?v=20261218a" />
-    <link rel="stylesheet" href="css/nav.css?v=20261218a" />
-    <link rel="stylesheet" href="css/los.css?v=20261218a" />
-    <link rel="stylesheet" href="css/admin.css?v=20261218a" />
+    <link rel="stylesheet" href="css/theme.css?v=20261218b" />
+    <link rel="stylesheet" href="css/nav.css?v=20261218b" />
+    <link rel="stylesheet" href="css/los.css?v=20261218b" />
+    <link rel="stylesheet" href="css/admin.css?v=20261218b" />
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
 
     <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 </head>
 
 <body data-page="admin">
@@ -101,7 +102,7 @@
                 <button type="button" data-tab="ops" class="is-on">ประสิทธิภาพรายเดือน</button>
                 <button type="button" data-tab="cost">ต้นทุนรายปีงบประมาณ</button>
                 <button type="button" data-tab="los">รายงาน LOS</button>
-                <button type="button" data-tab="upload">อัปโหลดไฟล์ Excel</button>
+                <button type="button" data-tab="upload">อัปโหลด Excel / PPT</button>
             </div>
 
             <!-- ============ ประสิทธิภาพรายเดือน ============ -->
@@ -201,15 +202,16 @@
             <section class="card tab-pane" data-pane="upload" hidden>
                 <header class="card-head">
                     <div class="grow">
-                        <h2>อัปโหลดไฟล์ Excel ทั้งไฟล์</h2>
-                        <p>แก้ไฟล์ใน Excel แล้วอัปโหลดแทนไฟล์เดิม · ระบบดูจากชื่อชีตว่าเป็นไฟล์ไหน (ops-data / cost-data / los-data)</p>
+                        <h2>อัปโหลดไฟล์ Excel หรือ PowerPoint รายงาน LOS</h2>
+                        <p><b>Excel</b>: อัปโหลดแทนไฟล์เดิมทั้งไฟล์ (ระบบดูจากชื่อชีตว่าเป็น ops-data / cost-data / los-data) ·
+                           <b>PowerPoint LOS (.pptx)</b>: เลือกได้หลายเดือนพร้อมกัน ระบบดึงแผนเดินรถ ตารางเปลี่ยนตารางเดินรถ เหตุการณ์ล่าช้า/ยกเลิก Line Load และ Load Factor ลง los-data.xlsx ให้ (เดือนซ้ำ = ใช้ไฟล์ที่เลือกทีหลัง)</p>
                     </div>
                 </header>
                 <label class="drop" id="drop">
-                    <input type="file" id="upFile" accept=".xlsx" hidden />
+                    <input type="file" id="upFile" accept=".xlsx,.pptx" multiple hidden />
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg>
-                    <b>ลากไฟล์ .xlsx มาวาง หรือคลิกเพื่อเลือก</b>
-                    <span>ops-data.xlsx · cost-data.xlsx · los-data.xlsx</span>
+                    <b>ลากไฟล์ .xlsx / .pptx มาวาง หรือคลิกเพื่อเลือก</b>
+                    <span>ops-data.xlsx · cost-data.xlsx · los-data.xlsx · รายงาน LOS .pptx (หลายไฟล์ได้)</span>
                 </label>
                 <div id="upResult"></div>
             </section>
@@ -220,11 +222,12 @@
 
     <footer class="foot"><div class="wrap">จัดการข้อมูล · ทุกการบันทึกเป็น 1 commit ใน GitHub (ดูย้อนหลัง / กู้คืนได้จากประวัติ commit)</div></footer>
 
-    <script src="js/site.js?v=20261218a"></script>
-    <script src="admin/users.js?v=20261218a"></script>
-    <script src="js/github.js?v=20261218a"></script>
-    <script src="js/los-data.js?v=20261218a"></script>
-    <script src="js/admin.js?v=20261218a"></script>
+    <script src="js/site.js?v=20261218b"></script>
+    <script src="admin/users.js?v=20261218b"></script>
+    <script src="js/github.js?v=20261218b"></script>
+    <script src="js/los-data.js?v=20261218b"></script>
+    <script src="js/los-import.js?v=20261218c"></script>
+    <script src="js/admin.js?v=20261218b"></script>
 </body>
 
 </html>

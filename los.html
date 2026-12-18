@@ -7,11 +7,11 @@
     <meta name="theme-color" content="#c8102e" />
     <title>รายงาน LOS ตรวจการจ้าง (10 นาที) · Red Line</title>
 
-    <script src="js/theme.js?v=20261218a"></script>
+    <script src="js/theme.js?v=20261218c"></script>
 
-    <link rel="stylesheet" href="css/theme.css?v=20261218a" />
-    <link rel="stylesheet" href="css/nav.css?v=20261218a" />
-    <link rel="stylesheet" href="css/los.css?v=20261218a" />
+    <link rel="stylesheet" href="css/theme.css?v=20261218c" />
+    <link rel="stylesheet" href="css/nav.css?v=20261218c" />
+    <link rel="stylesheet" href="css/los.css?v=20261218c" />
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -82,6 +82,15 @@
 
         </div>
     </header>
+
+    <!-- แถบเลือกปี/เดือนแบบลอย (แสดงเมื่อเลื่อนลงมา) -->
+    <div class="period-bar" id="periodBar" aria-hidden="true">
+        <button type="button" class="pb-step" id="pbPrev" aria-label="เดือนก่อนหน้า">‹</button>
+        <select id="pbYear" aria-label="เลือกปี"></select>
+        <div class="pb-months" id="pbMonths" role="group" aria-label="เลือกเดือน"></div>
+        <span class="pb-label" id="pbLabel"></span>
+        <button type="button" class="pb-step" id="pbNext" aria-label="เดือนถัดไป">›</button>
+    </div>
 
     <main class="wrap main">
         <div class="grid12" id="losGrid">
@@ -296,14 +305,14 @@
         </div>
     </footer>
 
-    <script src="js/site.js?v=20261218a"></script>
-    <script src="js/data.js?v=20261218a"></script>
-    <script src="admin/users.js?v=20261218a"></script>
-    <script src="js/github.js?v=20261218a"></script>
-    <script src="js/los-data.js?v=20261218a"></script>
-    <script src="js/los-ppt.js?v=20261218a"></script>
-    <script src="js/los-app.js?v=20261218a"></script>
-    <script src="js/load-data.js?v=20261218a"></script>
+    <script src="js/site.js?v=20261218c"></script>
+    <script src="js/data.js?v=20261218c"></script>
+    <script src="admin/users.js?v=20261218c"></script>
+    <script src="js/github.js?v=20261218c"></script>
+    <script src="js/los-data.js?v=20261218c"></script>
+    <script src="js/los-ppt.js?v=20261218c"></script>
+    <script src="js/los-app.js?v=20261218c"></script>
+    <script src="js/load-data.js?v=20261218c"></script>
 
 </body>
 
