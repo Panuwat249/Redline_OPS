@@ -274,7 +274,14 @@
         var n = 0;
 
         sers.forEach(function (ser, i) {
-            var s = spec.series[i];
+            // ถ้ากำหนด match ให้จับคู่ซีรีส์ตามชื่อในแม่แบบ (บางกราฟไม่มีซีรีส์ Peak Hours)
+            var si = i;
+            if (spec.series.some(function (x) { return x.match; })) {
+                var nm = paraLikeText(ser);
+                si = -1;
+                spec.series.forEach(function (x, k) { if (si === -1 && x.match && x.match.test(nm)) si = k; });
+            }
+            var s = spec.series[si];
             if (!s) return;
             var col = cols[i];
             n = Math.max(n, s.vals.length);
@@ -322,7 +329,7 @@
                 s.vals.forEach(function (v, k) { table[k] = table[k] || []; table[k][i + 1] = v; });
             }
 
-            if (spec.colors && spec.colors[i]) colorSeries(ser, spec.colors[i]);
+            if (spec.colors && spec.colors[si]) colorSeries(ser, spec.colors[si]);
         });
 
         // แกน Y
@@ -674,9 +681,9 @@
             var periods = lrows.map(function (r) { return r.Period; });
             await deck.chart(spec[2], {
                 series: [
-                    { cats: periods, vals: lrows.map(function (r) { return r.Peak ? axMax : null; }) },
-                    { cats: periods, vals: lrows.map(function (r) { return r.Up; }) },
-                    { cats: periods, vals: lrows.map(function (r) { return r.Down; }) }
+                    { match: /peak/i, cats: periods, vals: lrows.map(function (r) { return r.Peak ? axMax : null; }) },
+                    { match: /\bup\b/i, cats: periods, vals: lrows.map(function (r) { return r.Up; }) },
+                    { match: /\bdown\b/i, cats: periods, vals: lrows.map(function (r) { return r.Down; }) }
                 ],
                 max: axMax,
                 colors: [null, colors.north, colors.total]
