@@ -461,3 +461,15 @@ svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; 
     .head-tools, .tools, .chipf, .add-row, .cust, .hero-actions, .yearbar, .month-strip { display: none !important; }
     .card { break-inside: avoid; box-shadow: none; }
 }
+
+/* มือถือ: กล่อง KPI แน่นขึ้น · ปุ่มปรับความกว้างการ์ดไม่จำเป็น */
+@media (max-width: 640px) {
+    .tile { padding: 8px 10px; border-radius: 14px; }
+    .tile b { font-size: 19px; }
+    .tile small { font-size: 11px; }
+    .tile .badge { float: none; display: table; font-size: 10px; margin: 2px 0 0; padding: 0 6px; }
+    .kpi-grid { gap: 6px; }
+    .sz { display: none; }
+    .topbar-actions { flex-wrap: wrap; gap: 8px; }
+    .dist .r { gap: 14px; }
+}

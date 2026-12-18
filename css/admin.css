@@ -1,0 +1,150 @@
+/* =========================================================
+   admin.css  —  หน้า "จัดการข้อมูล" (ใช้ร่วมกับ los.css)
+   ========================================================= */
+
+.hero-sm { padding-bottom: 26px; }
+.hero-sm .hero-row { margin-top: 26px; }
+
+.main > * + * { margin-top: 16px; }
+.muted { color: var(--mute); font-size: 13.5px; }
+code { font-size: 0.92em; background: var(--soft); padding: 1px 6px; border-radius: 6px; }
+
+/* ---------- เข้าสู่ระบบ ---------- */
+
+.login-card { max-width: 440px; margin: 10px auto 0; text-align: center; padding: 30px 30px 26px; }
+.login-icon {
+    width: 58px; height: 58px; margin: 0 auto 10px; border-radius: 18px; display: grid; place-items: center;
+    background: var(--red-50); color: var(--red);
+}
+.login-icon svg { width: 28px; height: 28px; }
+.login-card h2 { font-size: 21px; }
+.login-card form { margin-top: 16px; display: grid; gap: 12px; text-align: left; }
+.fld { display: grid; gap: 4px; font-size: 13.5px; font-weight: 700; color: var(--ink-2); }
+.fld input, .fld select, .fld textarea {
+    height: 42px; border-radius: 14px; border: 1px solid var(--border-2); padding: 0 14px; font-size: 15px;
+    background: var(--card); color: var(--ink); font-family: inherit;
+}
+.fld input:focus, .grid-form input:focus, .kv input:focus, textarea:focus { outline: 2px solid var(--red); outline-offset: 1px; }
+.pill.big { height: 44px; justify-content: center; font-size: 15px; }
+.err { color: var(--red); font-weight: 700; font-size: 13.5px; text-align: center; }
+
+/* ---------- token ---------- */
+
+.token-card .card-head { margin-bottom: 0; align-items: center; }
+.status { font-size: 12.5px; font-weight: 800; padding: 3px 10px; border-radius: 999px; margin-left: 8px; vertical-align: middle; }
+.status.ok { background: var(--good-bg); color: var(--good); }
+.status.no { background: var(--amber-bg); color: var(--amber); }
+.token-body { margin-top: 14px; }
+.token-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.token-row input {
+    flex: 1; min-width: 260px; height: 38px; border-radius: 999px; border: 1px solid var(--border-2); padding: 0 16px;
+    font-family: ui-monospace, monospace; background: var(--card); color: var(--ink);
+}
+.howto { margin: 12px 0 0 20px; font-size: 13.5px; color: var(--ink-2); line-height: 1.7; }
+
+/* ---------- แท็บหลัก ---------- */
+
+.tabs-main { display: flex; gap: 6px; padding: 5px; background: var(--card); border: 1px solid var(--card-bd); border-radius: 999px; box-shadow: var(--shadow); flex-wrap: wrap; }
+.tabs-main button {
+    flex: 1; min-width: 150px; border: 0; background: none; border-radius: 999px; padding: 10px 14px;
+    font-weight: 800; font-size: 14.5px; color: var(--ink-2); cursor: pointer;
+}
+.tabs-main button.is-on { background: var(--red); color: #ffffff; }
+
+.form-note {
+    border-radius: 14px; padding: 9px 14px; font-size: 13.5px; font-weight: 700; margin-bottom: 12px;
+    background: var(--red-25); border: 1px solid var(--line); color: var(--ink-2);
+}
+.form-note.new { background: var(--good-bg); color: var(--good); border-color: transparent; }
+
+/* ---------- ตารางกรอกข้อมูล (ops) ---------- */
+
+.grid-form { display: grid; grid-template-columns: minmax(200px, 1.4fr) repeat(3, minmax(0, 1fr)); gap: 6px 10px; align-items: center; }
+.grid-form .gh { font-size: 12.5px; font-weight: 800; color: var(--mute); text-align: center; }
+.grid-form .gl b { display: block; font-size: 14px; }
+.grid-form .gl small { color: var(--mute); font-size: 12px; }
+.grid-form input, .kv input {
+    width: 100%; height: 38px; border-radius: 12px; border: 1px solid var(--border-2); padding: 0 10px;
+    text-align: right; font-size: 15px; font-variant-numeric: tabular-nums; background: var(--card); color: var(--ink); font-family: inherit;
+}
+.grid-form input.auto, .kv input.auto { background: var(--soft); color: var(--ink-2); }
+.grid-form input.bad, .kv input.bad { border-color: var(--red); background: var(--red-50); }
+.grid-form .prev { font-size: 11.5px; color: var(--mute); text-align: right; padding-right: 4px; margin-top: -2px; }
+
+.actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
+.actions .grow { flex: 1; min-width: 200px; font-size: 13px; color: var(--mute); }
+
+/* ---------- ต้นทุน ---------- */
+
+.cost-cols { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(280px, 1fr); gap: 22px; align-items: start; }
+.sec { font-size: 15px; margin: 4px 0 8px; color: var(--c-th); }
+:root[data-theme="dark"] .sec { color: #ff9aa8; }
+.sec small { font-size: 12.5px; color: var(--mute); font-weight: 600; }
+.grp { border: 1px solid var(--line); border-radius: 18px; padding: 10px 12px; margin-bottom: 10px; }
+.grp-h { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.grp-h b { flex: 1; font-size: 14.5px; }
+.grp-h span { font-variant-numeric: tabular-nums; font-weight: 800; color: var(--c-th); }
+.it { display: grid; grid-template-columns: minmax(0, 1fr) 170px 30px; gap: 6px; margin-top: 4px; align-items: center; }
+.it input {
+    height: 34px; border-radius: 10px; border: 1px solid var(--border-2); padding: 0 10px; font-size: 13.5px;
+    background: var(--card); color: var(--ink); font-family: inherit;
+}
+.it input.amt { text-align: right; font-variant-numeric: tabular-nums; }
+.it button, .grp-h button {
+    height: 30px; border-radius: 9px; border: 0; background: var(--red-50); color: var(--red); font-weight: 800; cursor: pointer;
+}
+.grp-h button { padding: 0 10px; font-size: 12.5px; }
+.kv { display: grid; grid-template-columns: minmax(0, 1fr) 150px; gap: 6px 10px; align-items: center; font-size: 13.5px; }
+.kv label { color: var(--ink-2); font-weight: 600; }
+.kv.calc output { text-align: right; font-weight: 800; font-variant-numeric: tabular-nums; }
+
+/* ---------- LOS ---------- */
+
+.los-blocks { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.blk { border: 1px solid var(--line); border-radius: 20px; padding: 14px 16px; display: grid; gap: 8px; align-content: start; }
+.blk .tabs2 { justify-self: start; }
+.blk .pill { justify-self: start; text-decoration: none; }
+.chk { display: flex; gap: 8px; align-items: center; font-size: 14px; }
+.chk input { width: 18px; height: 18px; accent-color: var(--red); }
+textarea {
+    width: 100%; border-radius: 14px; border: 1px solid var(--border-2); padding: 10px 12px; font-size: 13px;
+    font-family: ui-monospace, Menlo, monospace; background: var(--card); color: var(--ink); resize: vertical; tab-size: 14;
+}
+.kv3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.kv3 label { display: grid; gap: 3px; font-size: 12.5px; font-weight: 700; color: var(--ink-2); }
+.kv3 input, .plan-form input {
+    height: 36px; border-radius: 10px; border: 1px solid var(--border-2); padding: 0 10px; font-size: 14px;
+    background: var(--card); color: var(--ink); font-family: inherit;
+}
+.plan-form { display: grid; gap: 10px; }
+.plan-form fieldset { border: 1px solid var(--line); border-radius: 14px; padding: 8px 12px 12px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.plan-form legend { font-weight: 800; font-size: 13.5px; padding: 0 6px; }
+.plan-form label { display: grid; gap: 3px; font-size: 12px; font-weight: 700; color: var(--ink-2); }
+.plan-form label.wide { grid-column: 1 / -1; }
+.plan-form textarea { font-size: 12.5px; }
+.plan-form[disabled] input, .plan-form[disabled] textarea { background: var(--soft); color: var(--mute); }
+
+/* ---------- อัปโหลด ---------- */
+
+.drop {
+    display: grid; place-items: center; gap: 6px; text-align: center; padding: 34px 20px; border: 2px dashed #e3b7bf;
+    border-radius: 22px; cursor: pointer; color: var(--ink-2); background: var(--red-25); transition: background 0.15s ease;
+}
+.drop:hover, .drop.is-over { background: var(--red-50); }
+.drop svg { width: 34px; height: 34px; color: var(--red); }
+.drop span { font-size: 13px; color: var(--mute); }
+.up-sum { margin-top: 14px; border: 1px solid var(--line); border-radius: 18px; padding: 14px 16px; }
+.up-sum table { width: 100%; border-collapse: collapse; font-size: 13.5px; margin-top: 8px; }
+.up-sum th, .up-sum td { padding: 6px 8px; border-top: 1px solid var(--line); text-align: left; }
+.up-sum th { color: var(--mute); font-weight: 700; }
+.up-sum .add { color: var(--good); font-weight: 800; }
+.up-sum .warn { color: var(--amber); font-weight: 800; }
+
+@media (max-width: 900px) {
+    .cost-cols, .los-blocks { grid-template-columns: 1fr; }
+    .grid-form { grid-template-columns: minmax(120px, 1fr) repeat(3, minmax(0, 1fr)); }
+    .plan-form fieldset { grid-template-columns: 1fr 1fr; }
+}
+
+.kv3 input, .plan-form input, .kv3 label, .plan-form label { width: 100%; min-width: 0; }
+.plan-form fieldset { min-width: 0; }
