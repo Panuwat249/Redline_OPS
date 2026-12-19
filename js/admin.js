@@ -505,7 +505,12 @@
 
     function initLos() {
         los.model = books.los ? D.fromWorkbook(books.los) : D.empty();
+        // เดือนที่มี KPI หรือมีข้อมูล LOS แล้ว + เดือนถัดไป (เดือนใหม่)
         var ids = ops.rows.map(function (r) { return r.Id; });
+        ["incidents", "changes", "lineLoad", "lineLoadInfo", "loadFactor"].forEach(function (k) {
+            (los.model[k] || []).forEach(function (r) { if (/^\d{4}-\d{2}$/.test(r.Month || "") && ids.indexOf(r.Month) === -1) ids.push(r.Month); });
+        });
+        ids.sort();
         var next = ids.length ? Mo.add(ids[ids.length - 1], 1) : null;
         var opts = ids.slice().reverse();
         if (next) opts.unshift(next);
@@ -533,9 +538,9 @@
         los.ll = {};
         los.lf = {};
         var m = los.month;
-        var inc = D.forMonth(los.model.incidents, m), chg = D.forMonth(los.model.changes, m);
-        $("#losIncInfo").textContent = "เดือน" + Mo.full(m) + ": เหตุการณ์ " + inc.length + " รายการ · เปลี่ยนตารางเดินรถ " + chg.length + " ครั้ง";
         $("#losIncLink").href = "los.html#" + m;
+        $("#losIncLink").hidden = !ops.rows.some(function (r) { return r.Id === m; });
+        renderAdmTables();
 
         // แผนเดินรถ
         var own = los.model.plan.some(function (p) { return p.FromMonth === m; });
@@ -545,7 +550,152 @@
 
         renderLL();
         renderLF();
-        $("#losDiff").textContent = "";
+        $("#losDiff").textContent = los.dirty ? "✎ มีการแก้ไขที่ยังไม่ได้บันทึก" : "";
+    }
+
+    /* ---------- ตารางสาเหตุ / การเปลี่ยนตารางเดินรถ (พิมพ์ได้เหมือนหน้ารายงาน LOS) ---------- */
+
+    var INC_COLS = ["Date", "Time", "Line", "FromStation", "FromSide", "To", "ToStation", "ToSide", "Cause", "Delayed", "Cancelled", "DelayMin"];
+    var NUM_COLS = { Delayed: 1, Cancelled: 1, DelayMin: 1 };
+    function lineName(l) { return l === "North" ? "สายเหนือ" : l === "West" ? "สายตะวันตก" : (l || ""); }
+    function admRows(kind) { return D.forMonth(kind === "inc" ? los.model.incidents : los.model.changes, los.month); }
+    function admCell(k, v, cls) {
+        return '<td class="' + (cls || "") + '" data-k="' + k + '" contenteditable="true" spellcheck="false">' + esc(v == null ? "" : v) + "</td>";
+    }
+    function admAct(kind, i, extra) {
+        return '<td class="act"><div class="row-act">' +
+            '<button type="button" data-adm-act="up" data-kind="' + kind + '" data-i="' + i + '" title="เลื่อนขึ้น">↑</button>' +
+            '<button type="button" data-adm-act="down" data-kind="' + kind + '" data-i="' + i + '" title="เลื่อนลง">↓</button>' +
+            '<button type="button" data-adm-act="del" data-kind="' + kind + '" data-i="' + i + '" title="ลบแถว">✕</button></div>' + (extra || "") + "</td>";
+    }
+
+    function renderAdmTables() {
+        var m = los.month;
+        var inc = admRows("inc"), chg = admRows("chg");
+        var h = function (t, k) { return "<th>" + esc(D.headerLabel(los.model, t, k)) + "</th>"; };
+
+        var html = "<thead><tr>" + INC_COLS.map(function (k) { return h("inc", k); }).join("") + '<th class="act">หมวด / จัดการ</th></tr></thead><tbody>';
+        if (!inc.length) html += '<tr class="empty"><td colspan="13">ยังไม่มีเหตุการณ์ในเดือน' + esc(Mo.full(m)) + " · กด “＋ เพิ่มเหตุการณ์” ด้านล่าง</td></tr>";
+        inc.forEach(function (r, i) {
+            html += '<tr data-row="' + i + '">';
+            INC_COLS.forEach(function (k) {
+                if (k === "Cause") html += '<td class="cause" data-k="Cause" contenteditable="true" spellcheck="false">' + LOSRich.editHTML(r.Cause) + "</td>";
+                else if (k === "Line") html += admCell(k, lineName(r.Line));
+                else if (NUM_COLS[k]) html += admCell(k, r[k] == null ? 0 : r[k], "n");
+                else html += admCell(k, r[k]);
+            });
+            html += admAct("inc", i, '<select class="cat" data-i="' + i + '" aria-label="หมวดสาเหตุ" style="margin-top:6px">' +
+                D.CATEGORIES.map(function (c) { return "<option" + ((r.Category || "อื่น ๆ") === c ? " selected" : "") + ">" + esc(c) + "</option>"; }).join("") + "</select>");
+            html += "</tr>";
+        });
+        if (inc.length) html += '<tr class="sum"><td colspan="9">รวม</td><td class="n" data-sum="Delayed"></td><td class="n hot" data-sum="Cancelled"></td><td class="n" data-sum="DelayMin"></td><td class="act"></td></tr>';
+        $("#admIncTable").innerHTML = html + "</tbody>";
+        admSums();
+
+        var ch = "<thead><tr>" + h("chg", "Date") + h("chg", "Plan") + h("chg", "Cause") + '<th class="act"></th></tr></thead><tbody>';
+        if (!chg.length) ch += '<tr class="empty"><td colspan="4">ไม่มีการเปลี่ยนตารางเดินรถหรือแผนเดินรถในเดือนนี้</td></tr>';
+        chg.forEach(function (r, i) {
+            ch += '<tr data-row="' + i + '">' + admCell("Date", r.Date) + admCell("Plan", r.Plan) + admCell("Cause", r.Cause) + admAct("chg", i) + "</tr>";
+        });
+        $("#admChgTable").innerHTML = ch + "</tbody>";
+
+        $("#losIncInfo").textContent = "· เดือน" + Mo.full(m) + " " + inc.length + " รายการ";
+        $("#losChgInfo").textContent = "· " + chg.length + " ครั้ง";
+    }
+
+    function admSums() {
+        var inc = admRows("inc");
+        Array.prototype.forEach.call(document.querySelectorAll("#admIncTable [data-sum]"), function (td) {
+            var k = td.dataset.sum;
+            td.textContent = inc.reduce(function (a, r) { return a + (Number(r[k]) || 0); }, 0).toLocaleString("en-US");
+        });
+    }
+
+    function admDirty() { los.dirty = true; $("#losDiff").textContent = "✎ มีการแก้ไขที่ยังไม่ได้บันทึก"; }
+
+    function bindAdmTables() {
+        LOSRich.init();
+        ["#admIncTable", "#admChgTable"].forEach(function (sel) {
+            var t = $(sel);
+            var kind = sel === "#admIncTable" ? "inc" : "chg";
+            t.addEventListener("input", function (e) {
+                var cell = e.target.closest && e.target.closest("[contenteditable]");
+                if (!cell) return;
+                var tr = cell.closest("tr[data-row]");
+                var obj = tr && admRows(kind)[Number(tr.dataset.row)];
+                if (!obj) return;
+                var k = cell.dataset.k;
+                var text = cell.innerText.replace(/\u00a0/g, " ").replace(/\n$/, "");
+                if (kind === "inc" && k === "Cause") obj.Cause = LOSRich.fromCell(cell);
+                else if (NUM_COLS[k]) { var n = parseFloat(text.replace(/[^\d.\-]/g, "")); obj[k] = isNaN(n) ? 0 : n; admSums(); }
+                else if (k === "Line") obj.Line = D.normLine(text);
+                else if (k === "FromSide" || k === "ToSide") obj[k] = D.normSide ? D.normSide(text) : text;
+                else obj[k] = text;
+                admDirty();
+            });
+            t.addEventListener("focusout", function (e) {
+                var cell = e.target.closest && e.target.closest('[data-k="Line"]');
+                var tr = cell && cell.closest("tr[data-row]");
+                var obj = tr && admRows(kind)[Number(tr.dataset.row)];
+                if (obj) cell.textContent = lineName(obj.Line);
+            });
+            t.addEventListener("keydown", function (e) {
+                var cell = e.target.closest && e.target.closest("[contenteditable]");
+                if (!cell || e.key !== "Enter" || e.shiftKey) return;
+                if (cell.dataset.k === "Cause" || cell.dataset.k === "Plan") return;
+                e.preventDefault();
+                var next = cell.nextElementSibling;
+                if (next && next.isContentEditable) next.focus(); else cell.blur();
+            });
+            t.addEventListener("paste", function (e) {
+                if (!e.target.closest || !e.target.closest("[contenteditable]")) return;
+                e.preventDefault();
+                document.execCommand("insertText", false, (e.clipboardData || window.clipboardData).getData("text/plain"));
+            });
+            t.addEventListener("change", function (e) {
+                var s = e.target.closest("select.cat");
+                var obj = s && admRows("inc")[Number(s.dataset.i)];
+                if (obj) { obj.Category = s.value; admDirty(); }
+            });
+            t.addEventListener("click", function (e) {
+                var b = e.target.closest("[data-adm-act]");
+                if (!b) return;
+                var rows = admRows(b.dataset.kind), i = Number(b.dataset.i), obj = rows[i];
+                var list = b.dataset.kind === "inc" ? los.model.incidents : los.model.changes;
+                if (!obj) return;
+                if (b.dataset.admAct === "del") {
+                    if (!confirm("ลบแถวนี้?")) return;
+                    list.splice(list.indexOf(obj), 1);
+                } else {
+                    var j = b.dataset.admAct === "up" ? i - 1 : i + 1;
+                    if (j < 0 || j >= rows.length) return;
+                    var a = list.indexOf(obj), c = list.indexOf(rows[j]);
+                    list[a] = rows[j];
+                    list[c] = obj;
+                }
+                admDirty();
+                renderAdmTables();
+            });
+        });
+        Array.prototype.forEach.call(document.querySelectorAll("[data-adm-add]"), function (b) {
+            b.addEventListener("click", function () {
+                var m = los.month;
+                var dshort = "1 " + Mo.abbr(m);
+                if (b.dataset.admAdd === "inc") {
+                    los.model.incidents.push({
+                        Month: m, Date: dshort, Time: "", Line: "North", FromStation: "", FromSide: "", To: "-", ToStation: "-", ToSide: "-",
+                        Cause: "", Delayed: 0, Cancelled: 0, DelayMin: 0, Category: D.CATEGORIES[D.CATEGORIES.length - 1]
+                    });
+                } else {
+                    los.model.changes.push({ Month: m, Date: dshort, Plan: "", Cause: "" });
+                }
+                admDirty();
+                renderAdmTables();
+                var rowsEl = document.querySelectorAll((b.dataset.admAdd === "inc" ? "#admIncTable" : "#admChgTable") + " tr[data-row]");
+                var last = rowsEl[rowsEl.length - 1];
+                if (last) { var c = last.querySelector('[data-k="Date"]'); c.focus(); getSelection().selectAllChildren(c); }
+            });
+        });
     }
 
     function renderPlanForm() {
@@ -613,6 +763,7 @@
     }
 
     function bindLos() {
+        bindAdmTables();
         $("#losPlanChange").addEventListener("change", renderPlanForm);
         $("#losLLLine").addEventListener("click", function (e) {
             var b = e.target.closest("button[data-line]");
@@ -725,10 +876,10 @@
             if (!confirm("บันทึก “" + MESSAGES[kind](res) + "” ขึ้น GitHub?")) return;
             var ok = await saveOrDownload(FILES[kind], res.bytes, MESSAGES[kind](res), s);
             if (ok) {
-                $("#" + kind + "Diff").textContent = "✓ บันทึกแล้ว " + new Date().toLocaleTimeString("th-TH");
+                if (kind === "los") { los.dirty = false; renderLos(); }
                 if (kind === "ops") { initOps(); initLos(); }
                 if (kind === "cost") initCost();
-                if (kind === "los") renderLos();
+                $("#" + kind + "Diff").textContent = "✓ บันทึกแล้ว " + new Date().toLocaleTimeString("th-TH");
             }
         });
     }

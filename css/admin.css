@@ -148,3 +148,6 @@ textarea {
 
 .kv3 input, .plan-form input, .kv3 label, .plan-form label { width: 100%; min-width: 0; }
 .plan-form fieldset { min-width: 0; }
+.blk-wide { grid-column: 1 / -1; }
+.blk-wide .ppt-wrap { margin-top: 0; max-height: 70vh; }
+.blk-wide .ppt td.cause { min-width: 320px; }

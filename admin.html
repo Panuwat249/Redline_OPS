@@ -12,7 +12,7 @@
 
     <link rel="stylesheet" href="css/theme.css?v=20261218b" />
     <link rel="stylesheet" href="css/nav.css?v=20261218b" />
-    <link rel="stylesheet" href="css/los.css?v=20261219d" />
+    <link rel="stylesheet" href="css/los.css?v=20261219j" />
     <link rel="stylesheet" href="css/admin.css?v=20261218b" />
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -161,11 +161,18 @@
                 </header>
 
                 <div class="los-blocks">
-                    <div class="blk">
-                        <h3 class="sec">เหตุการณ์ล่าช้า / ยกเลิก และการเปลี่ยนตารางเดินรถ</h3>
-                        <p class="muted" id="losIncInfo"></p>
-                        <a class="pill red" id="losIncLink" href="los.html">✎ แก้ไขในหน้ารายงาน LOS (ตารางเหมือน PPT)</a>
-                        <p class="hint">กด “แก้ไข” ที่การ์ดตาราง → พิมพ์ในตารางได้เลย → “บันทึกขึ้น GitHub” (ใช้การเข้าสู่ระบบ + token เดียวกับหน้านี้)</p>
+                    <div class="blk blk-wide">
+                        <h3 class="sec">สาเหตุความล่าช้า / การยกเลิกเที่ยววิ่ง <small id="losIncInfo"></small></h3>
+                        <p class="hint">พิมพ์ในตารางได้เลย (เหมือนหน้ารายงาน LOS) · ช่องสาเหตุ: ลากคลุมข้อความเพื่อทำ <b>ตัวหนา</b> / <u>ขีดเส้นใต้</u> / ใส่สี หรือคลิกขวาเพื่อเปิดเมนู · Enter ในช่องสาเหตุ = ขึ้นบรรทัดใหม่</p>
+                        <div class="ppt-wrap"><table class="ppt is-edit" id="admIncTable"></table></div>
+                        <button type="button" class="pill" data-adm-add="inc">＋ เพิ่มเหตุการณ์</button>
+                    </div>
+
+                    <div class="blk blk-wide">
+                        <h3 class="sec">การเปลี่ยนตารางเดินรถหรือแผนเดินรถ <small id="losChgInfo"></small></h3>
+                        <div class="ppt-wrap"><table class="ppt is-edit" id="admChgTable"></table></div>
+                        <button type="button" class="pill" data-adm-add="chg">＋ เพิ่มรายการ</button>
+                        <a class="pill" id="losIncLink" href="los.html">เปิดดูในหน้ารายงาน LOS ↗</a>
                     </div>
 
                     <div class="blk">
@@ -226,8 +233,9 @@
     <script src="admin/users.js?v=20261218b"></script>
     <script src="js/github.js?v=20261218b"></script>
     <script src="js/los-data.js?v=20261219i"></script>
+    <script src="js/los-rich.js?v=20261219k"></script>
     <script src="js/los-import.js?v=20261218c"></script>
-    <script src="js/admin.js?v=20261218b"></script>
+    <script src="js/admin.js?v=20261219k"></script>
 </body>
 
 </html>
