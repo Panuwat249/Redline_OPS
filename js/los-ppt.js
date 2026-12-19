@@ -253,6 +253,31 @@
         return newN;
     };
 
+    /* เลขหน้า: ทุกสไลด์ยกเว้นหน้าปก ใส่ช่องเลขหน้า (ถ้าไม่มี) และเขียนเลขตามลำดับจริง */
+    Deck.prototype.numberSlides = async function () {
+        for (var k = 1; k < this.order.length; k++) {
+            var doc = await this.doc(this.order[k].path);
+            var sp = all(doc, "p", "ph").filter(function (ph) { return ph.getAttribute("type") === "sldNum"; }).map(function (ph) {
+                var e = ph; while (e && e.localName !== "sp") e = e.parentNode; return e;
+            })[0];
+            if (!sp) {
+                var tree = first(doc, "p", "spTree");
+                var ids = all(doc, "p", "cNvPr").map(function (c) { return Number(c.getAttribute("id")) || 0; });
+                var frag = new DOMParser().parseFromString(
+                    '<p:sp xmlns:p="' + NS.p + '" xmlns:a="' + NS.a + '"><p:nvSpPr><p:cNvPr id="' + (Math.max.apply(null, ids.concat([1])) + 1) + '" name="Slide Number"/>' +
+                    '<p:cNvSpPr><a:spLocks noGrp="1"/></p:cNvSpPr><p:nvPr><p:ph type="sldNum" sz="quarter" idx="12"/></p:nvPr></p:nvSpPr>' +
+                    '<p:spPr><a:xfrm><a:off x="9349044" y="6492875"/><a:ext cx="2743200" cy="365125"/></a:xfrm></p:spPr>' +
+                    '<p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:pPr algn="r"/><a:fld id="{BE3F91F0-07D3-4F9B-B93B-318943AAF8DD}" type="slidenum"><a:rPr lang="th-TH"/><a:t>0</a:t></a:fld></a:p></p:txBody></p:sp>',
+                    "application/xml").documentElement;
+                sp = doc.importNode(frag, true);
+                var ext = kids(tree, "p", "extLst")[0] || null;
+                tree.insertBefore(sp, ext);
+            }
+            var t = all(sp, "a", "fld").map(function (f) { return first(f, "a", "t"); })[0];
+            if (t) t.textContent = String(k + 1);
+        }
+    };
+
     Deck.prototype.chartPath = async function (slideN) {
         var rels = await this.zip.file("ppt/slides/_rels/slide" + slideN + ".xml.rels").async("string");
         var m = rels.match(/Target="\.\.\/charts\/(chart\d+\.xml)"/);
@@ -311,7 +336,10 @@
                     fillCache(cache, s.cats, false);
                     s.cats.forEach(function (c, k) { table[k] = table[k] || []; table[k][0] = c; });
                 } else if (lit) {
-                    fillCache(lit, s.cats.map(function () { return 0; }), false);
+                    // แม่แบบใส่หมวดของแถบ Peak เป็นเลข 0 → เปลี่ยนเป็นชื่อช่วงเวลาจริง (บางโปรแกรมใช้หมวดของซีรีส์แรกเป็นแกน X)
+                    var sl = make(doc, "c", "strLit");
+                    cat.replaceChild(sl, lit);
+                    fillCache(sl, s.cats, false);
                 }
             }
 
@@ -330,6 +358,7 @@
             }
 
             if (spec.colors && spec.colors[si]) colorSeries(ser, spec.colors[si]);
+            if (s.labels) setPointLabels(ser, s.labels, s.vals.length, spec.labelFmt, spec.keepLabelLayout);
         });
 
         // แกน Y
@@ -347,6 +376,23 @@
             if (mx && mn && mx.compareDocumentPosition(mn) & Node.DOCUMENT_POSITION_PRECEDING) sc.insertBefore(mx, mn);
         }
 
+        // รูปแบบตัวเลขแกน Y และระยะห่างเส้นกริด
+        if (valAx && spec.numFmt) {
+            var nf = kids(valAx, "c", "numFmt")[0];
+            if (!nf) { nf = make(doc, "c", "numFmt"); valAx.insertBefore(nf, kids(valAx, "c", "majorTickMark")[0] || null); }
+            nf.setAttribute("formatCode", spec.numFmt);
+            nf.setAttribute("sourceLinked", "0");
+        }
+        if (valAx && spec.majorUnit) {
+            var mu = kids(valAx, "c", "majorUnit")[0];
+            if (!mu) {
+                mu = make(doc, "c", "majorUnit");
+                var after = kids(valAx, "c", "crossBetween")[0];
+                valAx.insertBefore(mu, after ? after.nextSibling : null);
+            }
+            mu.setAttribute("val", String(spec.majorUnit));
+        }
+
         // Excel ที่ฝังในกราฟ (กด "แก้ไขข้อมูล" ใน PowerPoint แล้วตรงกับกราฟ)
         var relPath = path.replace("charts/", "charts/_rels/") + ".rels";
         var relXml = await this.zip.file(relPath).async("string");
@@ -359,6 +405,58 @@
             this.zip.file("ppt/embeddings/" + em[1], XLSX.write(wb, { type: "array", bookType: "xlsx" }));
         }
     };
+
+    /* ป้ายตัวเลขเฉพาะจุดที่ต้องการ (idxs) · จุดอื่นซ่อน · fmt = รูปแบบตัวเลข เช่น "0.00%" */
+    function setPointLabels(ser, idxs, n, fmt, keepLayout) {
+        var dl = kids(ser, "c", "dLbls")[0];
+        if (!dl) return;
+        var doc = ser.ownerDocument;
+        var old = kids(dl, "c", "dLbl");
+        var shown = old.filter(function (d) { return !kids(d, "c", "delete").length; })[0];
+        var posEl = (shown && kids(shown, "c", "dLblPos")[0]) || kids(dl, "c", "dLblPos")[0];
+        var pos = posEl ? posEl.getAttribute("val") : null;
+        old.forEach(function (d) { dl.removeChild(d); });
+        if (fmt) {
+            var nf = kids(dl, "c", "numFmt")[0];
+            if (!nf) {
+                nf = make(doc, "c", "numFmt");
+                dl.insertBefore(nf, kids(dl, "c", "spPr")[0] || kids(dl, "c", "txPr")[0] || kids(dl, "c", "dLblPos")[0] || kids(dl, "c", "showLegendKey")[0] || null);
+            }
+            nf.setAttribute("formatCode", fmt);
+            nf.setAttribute("sourceLinked", "0");
+        }
+        var anchor = dl.firstChild;
+        var el = function (name, val) { var e = make(doc, "c", name); e.setAttribute("val", String(val)); return e; };
+        for (var i = 0; i < n; i++) {
+            var d = make(doc, "c", "dLbl");
+            d.appendChild(el("idx", i));
+            if (idxs.indexOf(i) === -1) d.appendChild(el("delete", 1));
+            else {
+                var lay = keepLayout && shown && kids(shown, "c", "layout")[0];
+                if (lay) d.appendChild(lay.cloneNode(true));
+                if (fmt) { var f = el("numFmt", 0); f.removeAttribute("val"); f.setAttribute("formatCode", fmt); f.setAttribute("sourceLinked", "0"); d.appendChild(f); }
+                if (pos) d.appendChild(el("dLblPos", pos));
+                [["showLegendKey", 0], ["showVal", 1], ["showCatName", 0], ["showSerName", 0], ["showPercent", 0], ["showBubbleSize", 0]].forEach(function (x) { d.appendChild(el(x[0], x[1])); });
+            }
+            dl.insertBefore(d, anchor);
+        }
+    }
+
+    // จุดค่าสูงสุดของแต่ละกลุ่มช่วงเวลา
+    function maxIdx(vals, groups) {
+        return groups.map(function (g) {
+            var best = -1;
+            g.forEach(function (i) { if (vals[i] != null && (best < 0 || vals[i] > vals[best])) best = i; });
+            return best;
+        }).filter(function (i) { return i >= 0; });
+    }
+
+    // กลุ่มช่วง Peak ที่ติดกัน (ไม่มี = ทั้งวัน)
+    function peakGroups(rows) {
+        var groups = [], cur = null;
+        rows.forEach(function (r, i) { if (r.Peak) { if (!cur) { cur = []; groups.push(cur); } cur.push(i); } else cur = null; });
+        return groups.length ? groups : [rows.map(function (r, i) { return i; })];
+    }
 
     function paraLikeText(ser) {
         var v = first(ser, "c", "v");
@@ -653,10 +751,11 @@
             var cats = rows.map(function (r) { return r.Label || ""; });
             await deck.chart(slideN, {
                 series: [
-                    { name: "Down (" + (info.DownTime || "") + " น.)", cats: cats, vals: rows.map(function (r) { return r.Down; }) },
-                    { name: "Up (" + (info.UpTime || "") + " น.)", cats: cats, vals: rows.map(function (r) { return r.Up; }) }
+                    { name: "Down (" + (info.DownTime || "") + " น.)", cats: cats, vals: rows.map(function (r) { return r.Down; }), labels: maxIdx(rows.map(function (r) { return r.Down; }), [rows.map(function (r, k) { return k; })]) },
+                    { name: "Up (" + (info.UpTime || "") + " น.)", cats: cats, vals: rows.map(function (r) { return r.Up; }), labels: maxIdx(rows.map(function (r) { return r.Up; }), [rows.map(function (r, k) { return k; })]) }
                 ],
-                colors: [colors.total, colors.north]
+                colors: [colors.total, colors.north],
+                keepLabelLayout: true
             });
             var dl = await deck.doc(deck.slidePath(slideN));
             var mx = 0;
@@ -679,13 +778,20 @@
             lrows.forEach(function (r) { top = Math.max(top, r.Up || 0, r.Down || 0); });
             var axMax = Math.max(0.3, Math.ceil(top * 1.15 * 20) / 20);
             var periods = lrows.map(function (r) { return r.Period; });
+            // ป้ายตัวเลข: ค่าสูงสุดของแต่ละช่วง Peak (วันหยุดไม่มีช่วง Peak = ค่าสูงสุดของวัน)
+            var grp = peakGroups(lrows);
+            var upV = lrows.map(function (r) { return r.Up; }), dnV = lrows.map(function (r) { return r.Down; });
             await deck.chart(spec[2], {
                 series: [
                     { match: /peak/i, cats: periods, vals: lrows.map(function (r) { return r.Peak ? axMax : null; }) },
-                    { match: /\bup\b/i, cats: periods, vals: lrows.map(function (r) { return r.Up; }) },
-                    { match: /\bdown\b/i, cats: periods, vals: lrows.map(function (r) { return r.Down; }) }
+                    { match: /\bup\b/i, cats: periods, vals: upV, labels: maxIdx(upV, grp) },
+                    { match: /\bdown\b/i, cats: periods, vals: dnV, labels: maxIdx(dnV, grp) }
                 ],
                 max: axMax,
+                min: 0,
+                majorUnit: 0.05,
+                numFmt: "0%",
+                labelFmt: "0.00%",
                 colors: [null, colors.north, colors.total]
             });
         }
@@ -700,6 +806,7 @@
             deck.order.slice().forEach(function (o) { if (keep.indexOf(o.n) === -1) deck.remove(o.n); });
         }
 
+        await deck.numberSlides();
         deck.flush();
         var count = all(deck.pres, "p", "sldId").length;
         var blob = await zip.generateAsync({
