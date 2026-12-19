@@ -150,7 +150,8 @@
                 var rPr = cloneRPr(baseR, doc);
                 rPr.setAttribute("b", s.b ? "1" : "0");
                 rPr.setAttribute("u", s.u ? "sng" : "none");
-                setFill(rPr, s.red ? red : "262626");
+                rPr.setAttribute("i", s.i ? "1" : "0");
+                setFill(rPr, s.color || (s.red ? red : "262626"));
                 if (pt) rPr.setAttribute("sz", String(Math.round(pt * 100)));
                 r.appendChild(rPr);
                 var t = make(doc, "a", "t");

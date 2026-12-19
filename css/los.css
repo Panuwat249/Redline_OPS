@@ -602,3 +602,28 @@ body.site-mini-on .period-bar { top: calc(var(--site-mini-h, 64px) + 8px); }
     .dist .r { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
     .dist .r b { font-size: min(var(--dist-fs, 22px), 4.6cqi); }
 }
+
+/* ---------- จัดรูปแบบข้อความสาเหตุ ---------- */
+.ppt td.cause .i { font-style: italic; }
+.ppt td.cause[contenteditable="true"] div { min-height: 1.2em; }
+.rt-bar, .rt-menu {
+    position: fixed; z-index: 1000; background: #fff; border: 1px solid #e6d5d7;
+    box-shadow: 0 10px 28px rgba(60, 10, 15, 0.18); font: 13px/1.2 "Sarabun", system-ui, sans-serif; color: #2b2b2b;
+}
+.rt-bar { display: flex; align-items: center; gap: 3px; padding: 5px 6px; border-radius: 12px; }
+.rt-bar[hidden], .rt-menu[hidden] { display: none; }
+.rt-bar > button:not(.rt-sw) { min-width: 30px; height: 30px; border: 0; border-radius: 8px; background: transparent; cursor: pointer; font-size: 15px; color: inherit; padding: 0 6px; }
+.rt-bar > button:not(.rt-sw):hover, .rt-menu > button:hover { background: #fbeaea; }
+.rt-bar > button[data-rt="clear"] { font-size: 12.5px; color: #8a6b6e; }
+.rt-sep { width: 1px; height: 20px; background: #ead8da; margin: 0 3px; }
+.rt-sw { width: 18px; height: 18px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px #d9c4c7; cursor: pointer; padding: 0; flex: none; }
+.rt-sw:hover { transform: scale(1.15); }
+.rt-pick { position: relative; overflow: hidden; background: conic-gradient(red, yellow, lime, aqua, blue, magenta, red); display: inline-block; }
+.rt-pick input { position: absolute; inset: -6px; opacity: 0; cursor: pointer; }
+.rt-menu { min-width: 220px; padding: 6px; border-radius: 12px; }
+.rt-menu > button { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 10px; border: 0; border-radius: 8px; background: transparent; cursor: pointer; text-align: left; font: inherit; color: inherit; }
+.rt-menu > button > :first-child { width: 18px; text-align: center; font-size: 15px; }
+.rt-menu > button span { flex: 1; }
+.rt-menu kbd { font: 11px/1 system-ui, sans-serif; color: #9a8689; }
+.rt-menu .rt-lbl { padding: 8px 10px 4px; font-size: 12px; color: #8a6b6e; border-top: 1px solid #f1e4e5; margin-top: 4px; }
+.rt-menu .rt-row { display: flex; flex-wrap: wrap; gap: 6px; padding: 4px 10px 8px; border-bottom: 1px solid #f1e4e5; margin-bottom: 4px; }

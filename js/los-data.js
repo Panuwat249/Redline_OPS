@@ -262,8 +262,51 @@
     /* ---------------- ข้อความสาเหตุแบบมีรูปแบบ ----------------
        แยกเป็นบรรทัด แต่ละบรรทัดมีชิ้นส่วน {text, b, u, red}
        ใช้ทั้งบนเว็บและตอนสร้าง PPT ให้หน้าตาเหมือนกัน */
+    /* สาเหตุแบบมีรูปแบบ
+       - จัดรูปแบบเองด้วยแท็กสั้น ๆ (เก็บในไฟล์ Excel ได้ตรง ๆ):
+         <b>ตัวหนา</b> <u>ขีดเส้นใต้</u> <i>ตัวเอียง</i> <r>สีแดงตามธีม</r> <c #1F4E9C>สีที่เลือก</c>
+       - ข้อความที่ไม่มีแท็กเลย ใช้รูปแบบอัตโนมัติแบบเดิม (หัวข้อยกเลิก / UP track เป็นสีแดง)
+       คืนค่า: [บรรทัด][ท่อน] = { text, b, u, i, red, color } */
+    var TAG_RE = /<(\/?)(b|u|i|r|c)(?:\s+(#[0-9a-fA-F]{6}))?>/g;
+
+    function hasTags(text) { TAG_RE.lastIndex = 0; return TAG_RE.test(String(text || "")); }
+
+    function plainCause(text) { return String(text || "").replace(TAG_RE, ""); }
+
+    function parseTagged(text) {
+        var lines = [[]];
+        var st = { b: 0, u: 0, i: 0, r: 0, c: [] };
+        var push = function (str) {
+            str.split("\n").forEach(function (part, k) {
+                if (k) lines.push([]);
+                if (!part) return;
+                lines[lines.length - 1].push({
+                    text: part, b: st.b > 0, u: st.u > 0, i: st.i > 0,
+                    red: st.r > 0 && !st.c.length, color: st.c.length ? st.c[st.c.length - 1] : null
+                });
+            });
+        };
+        var last = 0, m;
+        TAG_RE.lastIndex = 0;
+        while ((m = TAG_RE.exec(text))) {
+            push(text.slice(last, m.index));
+            last = TAG_RE.lastIndex;
+            var close = m[1] === "/", tag = m[2];
+            if (tag === "c") { if (close) st.c.pop(); else st.c.push(m[3].toUpperCase()); }
+            else st[tag] = Math.max(0, st[tag] + (close ? -1 : 1));
+        }
+        push(text.slice(last));
+        return lines;
+    }
+
     function richCause(text) {
-        return String(text || "").split("\n").map(function (line) {
+        var src = String(text || "");
+        if (hasTags(src)) return parseTagged(src.replace(/\r\n/g, "\n")).map(function (segs) {
+            // ตัดช่องว่างท้ายบรรทัด
+            if (segs.length) segs[segs.length - 1].text = segs[segs.length - 1].text.replace(/\s+$/, "");
+            return segs;
+        });
+        return src.split("\n").map(function (line) {
             var t = line.replace(/\s+$/, "");
             if (/^เที่ยววิ่งที่ยกเลิก\s*:?$/.test(t.trim())) {
                 return [{ text: t, b: true, u: true, red: true }];
@@ -274,6 +317,21 @@
             }
             return [{ text: t }];
         });
+    }
+
+    // ท่อนข้อความ (จาก richCause) → ข้อความมีแท็ก
+    function segsToTagged(lines) {
+        return lines.map(function (segs) {
+            return segs.map(function (s) {
+                var o = "", c = "";
+                if (s.color) { o += "<c " + s.color + ">"; c = "</c>" + c; }
+                else if (s.red) { o += "<r>"; c = "</r>" + c; }
+                if (s.b) { o += "<b>"; c = "</b>" + c; }
+                if (s.u) { o += "<u>"; c = "</u>" + c; }
+                if (s.i) { o += "<i>"; c = "</i>" + c; }
+                return o + s.text + c;
+            }).join("");
+        }).join("\n");
     }
 
     window.LOSData = {
@@ -291,6 +349,9 @@
         planFor: planFor,
         headerLabel: headerLabel,
         richCause: richCause,
+        plainCause: plainCause,
+        hasTags: hasTags,
+        segsToTagged: segsToTagged,
         normLine: normLine,
         normSide: normSide
     };
