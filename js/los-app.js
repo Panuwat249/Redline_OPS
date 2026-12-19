@@ -90,20 +90,39 @@
 
     // [ตัวแปร CSS, ชื่อที่แสดง] · ranges: [ตัวแปร CSS, ชื่อ, min, max, ค่าเริ่มต้น] · opts: ค่าที่ใช้ใน JS
     var TBL_COLORS = [["--c-th", "หัวตาราง / กล่องเด่น"], ["--c-row", "แถวรวม / แถวเด่น"], ["--c-hot", "ตัวเลขเด่น"]];
+    // ranges: [ตัวแปร CSS, ชื่อ, min, max, ค่าเริ่มต้น, step]
+    var R_H2 = ["--h2-fs", "ขนาดหัวข้อการ์ด", 14, 32, 19, 1];
+    var R_SUB = ["--sub-fs", "ขนาดคำอธิบายใต้หัวข้อ", 10, 20, 13.5, 0.5];
+    var R_TBL = function (d) { return ["--tbl-fs", "ขนาดตัวอักษรตาราง", 10, 20, d, 0.5]; };
+    var R_CH = ["--chart-h", "ความสูงกราฟ", 200, 640, 300, 10];
+    // chart: ค่าเริ่มต้นของตัวเลขบนกราฟ · dec: [คีย์, ชื่อ, ค่าเริ่มต้น]
     var CARD_OPTS = {
-        kpiCard: { colors: [["--c-north", "สายเหนือ"], ["--c-west", "สายตะวันตก"], ["--c-total", "ทั้งสองสาย"]],
-                   ranges: [["--tile-fs", "ขนาดตัวเลข", 18, 44, 30]] },
-        planNorth: { colors: TBL_COLORS, ranges: [["--tbl-fs", "ขนาดตัวอักษรตาราง", 11, 19, 14]] },
-        planWest: { colors: TBL_COLORS, ranges: [["--tbl-fs", "ขนาดตัวอักษรตาราง", 11, 19, 14]] },
+        kpiCard: { colors: [["--c-north", "สายเหนือ"], ["--c-west", "สายตะวันตก"], ["--c-total", "ทั้งสองสาย"], ["--c-pass", "ป้ายผ่านเกณฑ์"], ["--c-fail", "ป้ายต่ำกว่าเกณฑ์"]],
+                   ranges: [R_H2, R_SUB, ["--tile-fs", "ขนาดตัวเลข %", 16, 48, 30, 1], ["--tile-sm", "ขนาดชื่อสายในกล่อง", 9, 18, 12, 0.5],
+                            ["--badge-fs", "ขนาดป้ายผ่าน / ไม่ผ่าน", 9, 16, 11, 0.5], ["--lbl-fs", "ขนาดชื่อตัวชี้วัด", 12, 22, 15, 0.5],
+                            ["--dist-h-fs", "ขนาดหัวข้อระยะทาง / เที่ยววิ่ง", 11, 20, 14, 0.5], ["--dist-fs", "ขนาดตัวเลขระยะทาง / เที่ยววิ่ง", 14, 36, 22, 1]],
+                   dec: [["pctDec", "ทศนิยม ค่า %", 2], ["cancelDec", "ทศนิยม การยกเลิก", 0], ["distDec", "ทศนิยม ระยะทาง", 2], ["tripDec", "ทศนิยม เที่ยววิ่ง", 0]] },
+        planNorth: { colors: TBL_COLORS, ranges: [R_H2, R_SUB, R_TBL(14)] },
+        planWest: { colors: TBL_COLORS, ranges: [R_H2, R_SUB, R_TBL(14)] },
         trendCard: { colors: [["--c-north", "สายเหนือ / ตรงต่อเวลา"], ["--c-west", "สายตะวันตก / น่าเชื่อถือ"], ["--c-total", "ความพร้อม (กราฟรวม)"], ["--c-contract", "เส้นสัญญาจ้าง 95%"]],
-                     ranges: [["--chart-h", "ความสูงกราฟ", 200, 560, 300]], bar: true, labels: true },
-        chgCard: { colors: TBL_COLORS, ranges: [["--tbl-fs", "ขนาดตัวอักษรตาราง", 11, 19, 13]] },
-        incCard: { colors: TBL_COLORS, ranges: [["--tbl-fs", "ขนาดตัวอักษรตาราง", 11, 19, 13]] },
+                     ranges: [R_H2, R_SUB, R_CH], bar: true, chart: { dec: 2, rot: -90, pos: "end", fs: 10.5 }, contract: true },
+        chgCard: { colors: TBL_COLORS, ranges: [R_H2, R_SUB, R_TBL(13)] },
+        incCard: { colors: TBL_COLORS, ranges: [R_H2, R_SUB, R_TBL(13)] },
         llCard: { colors: [["--c-total", "Down (เข้าเมือง)"], ["--c-north", "Up (ออกเมือง)"], ["--c-th", "กล่องความจุ"]],
-                  ranges: [["--chart-h", "ความสูงกราฟ", 200, 560, 300]], bar: true, labels: true },
+                  ranges: [R_H2, R_SUB, R_CH, ["--llb-fs", "ขนาดตัวเลขกล่องสรุป", 18, 44, 30, 1]], bar: true, chart: { dec: 0, rot: 0, pos: "end", fs: 10.5 } },
         lfCard: { colors: [["--c-north", "Up (ออกเมือง)"], ["--c-total", "Down (เข้าเมือง)"]],
-                  ranges: [["--chart-h", "ความสูงกราฟ", 200, 560, 300]] }
+                  ranges: [R_H2, R_SUB, R_CH], chart: { dec: 2, rot: 0, pos: "end", fs: 10, on: false, line: true } }
     };
+
+    // สีสำเร็จรูปให้กดเลือกได้ทันที
+    var SWATCHES = ["#c8102e", "#a70d0d", "#5c0814", "#f07272", "#f4a259", "#e8a700", "#1f9d55", "#0f7a52", "#6cc5a0",
+                    "#1f4e9c", "#6fa8dc", "#6a2c91", "#e58fb4", "#1b1416", "#76686c", "#ffffff"];
+
+    function swatchRow() {
+        return '<div class="sw">' + SWATCHES.map(function (c) {
+            return '<button type="button" data-sw="' + c + '" style="background:' + c + '" title="' + c.toUpperCase() + '" aria-label="สี ' + c + '"></button>';
+        }).join("") + "</div>";
+    }
 
     function cardCfg(id) {
         settings.cards = settings.cards || {};
@@ -114,6 +133,32 @@
         var c = cardCfg(id);
         return c[key] == null ? def : c[key];
     }
+
+    /* ---------------- ข้อความที่แก้ได้ ----------------
+       T(การ์ด, คีย์, ข้อความเดิม) คืนข้อความที่ผู้ใช้แก้ไว้ หรือข้อความเดิม และจดไว้ให้แผงปรับแต่งแสดงรายการ */
+    var TEXT_REG = {};
+    function T(card, key, def) {
+        var reg = TEXT_REG[card] = TEXT_REG[card] || {};
+        reg[key] = def;
+        var t = (cardCfg(card).texts || {})[key];
+        return t != null && t !== "" ? t : def;
+    }
+
+    // หัวข้อ / คำอธิบายที่เขียนไว้ใน HTML (ที่ไม่มี id = ข้อความคงที่)
+    function applyHeadTexts() {
+        Object.keys(CARD_OPTS).forEach(function (id) {
+            var head = document.querySelector("#" + id + " > .card-head");
+            if (!head) return;
+            [["title", "h2"], ["sub", ".grow > p"]].forEach(function (k) {
+                var el = head.querySelector(k[1]);
+                if (!el || el.id) return;
+                if (el.dataset.def == null) el.dataset.def = el.textContent;
+                el.textContent = T(id, k[0], el.dataset.def);
+            });
+        });
+    }
+
+    var TEXT_LABELS = { title: "หัวข้อการ์ด", sub: "คำอธิบายใต้หัวข้อ" };
 
     // สีที่ผู้ใช้ปรับเอง (ของการ์ด หรือทั้งหน้า) · ค่าเริ่มต้นคืน undefined
     function customColor(name, cardId) {
@@ -144,13 +189,14 @@
         return /^#[0-9a-f]{6}$/i.test(c) ? c : colorDefault(name);
     }
 
-    function setCardValue(id, key, val, isVar) {
+    function setCardValue(id, key, val, isVar, group) {
         settings.cards = settings.cards || {};
         var c = settings.cards[id] = settings.cards[id] || {};
-        if (isVar) {
-            c.vars = c.vars || {};
-            if (val == null) delete c.vars[key]; else c.vars[key] = val;
-            if (!Object.keys(c.vars).length) delete c.vars;
+        group = isVar ? "vars" : group;
+        if (group) {
+            c[group] = c[group] || {};
+            if (val == null) delete c[group][key]; else c[group][key] = val;
+            if (!Object.keys(c[group]).length) delete c[group];
         } else if (val == null) delete c[key];
         else c[key] = val;
         if (!Object.keys(c).length) delete settings.cards[id];
@@ -166,7 +212,7 @@
             b.type = "button";
             b.className = "pill gear";
             b.dataset.gear = id;
-            b.title = "ปรับแต่งสีและขนาดของการ์ดนี้";
+            b.title = "ปรับแต่งสี ขนาด ตัวเลข และข้อความของการ์ดนี้";
             b.setAttribute("aria-haspopup", "dialog");
             b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>ปรับแต่ง';
             tools.insertBefore(b, tools.firstChild);
@@ -179,27 +225,103 @@
         $$(".gear.is-on").forEach(function (b) { b.classList.remove("is-on"); });
     }
 
-    function openCardPop(id, btn) {
+    /* ---- ช่องตั้งค่าในแผง ---- */
+    function numTxt(v) { return String(Math.round(v * 10) / 10); }
+
+    function popRange(key, label, min, max, step, val, unit, def, attr) {
+        return '<label class="cp-range"><span>' + label + ' <em>' + (key === "barW" && !val ? "อัตโนมัติ" : numTxt(val) + " " + unit) + '</em></span>' +
+            '<input type="range" min="' + min + '" max="' + max + '" step="' + step + '" value="' + val + '" ' + attr + '="' + key + '" data-def="' + def + '" data-unit="' + unit + '"></label>';
+    }
+
+    function popSelect(id, key, label, choices, def) {
+        var v = String(cardOpt(id, key, def));
+        return '<label class="cp-sel"><span>' + label + '</span><select data-opt="' + key + '" data-def="' + def + '">' +
+            choices.map(function (c) { return '<option value="' + c[0] + '"' + (String(c[0]) === v ? " selected" : "") + ">" + c[1] + "</option>"; }).join("") +
+            "</select></label>";
+    }
+
+    function popCheck(id, key, label, def) {
+        return '<label class="cp-check"><input type="checkbox" data-opt="' + key + '" data-def="' + (def ? 1 : 0) + '"' + (cardOpt(id, key, def) ? " checked" : "") + "> " + label + "</label>";
+    }
+
+    var DEC_CHOICES = [[0, "0 (ไม่มีทศนิยม)"], [1, "1 ตำแหน่ง"], [2, "2 ตำแหน่ง"], [3, "3 ตำแหน่ง"]];
+
+    function openCardPop(id, btn, keepScroll) {
         var wasOpen = btn.classList.contains("is-on");
+        var prev = document.getElementById("cardPop");
+        var scroll = prev && keepScroll ? prev.scrollTop : 0;
+        var openSecs = prev && keepScroll ? $$("#cardPop details[open]").map(function (d) { return d.dataset.sec; }) : null;
         closeCardPop();
-        if (wasOpen) return;
+        if (wasOpen && !keepScroll) return;
         var o = CARD_OPTS[id];
         var title = (document.querySelector("#" + id + " .card-head h2") || {}).textContent || "";
+        var sec = function (key, name, body, open) {
+            var isOpen = openSecs ? openSecs.indexOf(key) !== -1 : open;
+            return '<details class="cp-det" data-sec="' + key + '"' + (isOpen ? " open" : "") + "><summary>" + name + "</summary><div class=\"cp-body\">" + body + "</div></details>";
+        };
         var h = '<div class="cp-head"><b>ปรับแต่ง · ' + esc(title) + '</b><button type="button" class="cp-x" data-pop-close aria-label="ปิด">✕</button></div>';
-        h += '<div class="cp-sec">สี</div><div class="cp-colors">' + o.colors.map(function (c) {
-            return '<label class="cp"><input type="color" data-cvar="' + c[0] + '" value="' + cardVarValue(id, c[0]) + '"><span>' + c[1] + "</span></label>";
-        }).join("") + "</div>";
-        (o.ranges || []).forEach(function (r) {
-            var v = cardVarValue(id, r[0], r[4]);
-            h += '<label class="cp-range"><span>' + r[1] + ' <em>' + v + ' px</em></span><input type="range" min="' + r[2] + '" max="' + r[3] + '" step="1" value="' + v + '" data-rvar="' + r[0] + '"></label>';
-        });
+
+        // สี
+        h += sec("color", "🎨 สี", o.colors.map(function (c) {
+            var v = cardVarValue(id, c[0]);
+            return '<div class="cp-item"><label class="cp"><input type="color" data-cvar="' + c[0] + '" value="' + v + '"><span>' + c[1] + "</span><code>" + v.toUpperCase() + "</code></label>" + swatchRow() + "</div>";
+        }).join(""), true);
+
+        // ขนาด
+        var sz = (o.ranges || []).map(function (r) {
+            var v = Number(cardVarValue(id, r[0], r[4]));
+            return popRange(r[0], r[1], r[2], r[3], r[5] || 1, v, "px", r[4], "data-rvar");
+        }).join("");
         if (o.bar) {
             var bw = cardOpt(id, "barW", settings.barW) || 0;
-            h += '<label class="cp-range"><span>ความกว้างแท่ง <em>' + (bw ? bw + " px" : "อัตโนมัติ") + '</em></span><input type="range" min="0" max="60" step="2" value="' + bw + '" data-opt="barW"></label>';
+            sz += popRange("barW", "ความกว้างแท่ง", 0, 70, 2, bw, "px", settings.barW || 0, "data-opt");
         }
-        if (o.labels) {
-            h += '<label class="cp-check"><input type="checkbox" data-opt="labels"' + (cardOpt(id, "labels", true) ? " checked" : "") + "> แสดงตัวเลขบนแท่ง</label>";
+        if (o.chart) {
+            sz += popRange("tickFs", "ขนาดตัวอักษรแกน", 8, 18, 0.5, cardOpt(id, "tickFs", 12), "px", 12, "data-opt");
+            sz += popRange("legFs", "ขนาดตัวอักษรคำอธิบายสี", 9, 20, 0.5, cardOpt(id, "legFs", 13), "px", 13, "data-opt");
         }
+        h += sec("size", "🔠 ขนาดตัวอักษร / การ์ด", sz, false);
+
+        // ทศนิยมของตัวเลขในการ์ด
+        if (o.dec) {
+            h += sec("dec", "🔢 ทศนิยม", o.dec.map(function (d) { return popSelect(id, d[0], d[1], DEC_CHOICES, d[2]); }).join(""), true);
+        }
+
+        // ตัวเลขบนกราฟ
+        if (o.chart) {
+            var c = o.chart;
+            var cb = popCheck(id, "labels", "แสดงตัวเลขบนกราฟ", c.on !== false) +
+                popSelect(id, "dec", "ทศนิยม", DEC_CHOICES, c.dec) +
+                popSelect(id, "lblPos", "ตำแหน่ง", c.line
+                    ? [["end", "เหนือจุด"], ["inEnd", "ใต้จุด"], ["center", "ทับจุด"]]
+                    : [["end", "เหนือแท่ง"], ["inEnd", "ในแท่ง · ด้านบน"], ["center", "ในแท่ง · กลาง"], ["base", "ในแท่ง · ด้านล่าง"]], c.pos) +
+                popSelect(id, "lblRot", "การวางตัวเลข", [[0, "แนวนอน (ตรง)"], [-45, "เอียง 45°"], [-90, "แนวตั้ง"]], c.rot) +
+                popSelect(id, "lblColor", "สีตัวเลข", [["auto", "อัตโนมัติ"], ["bar", "สีเดียวกับแท่ง / เส้น"], ["#ffffff", "ขาว"], ["#1b1416", "ดำ"], ["#c8102e", "แดง"]], "auto") +
+                popSelect(id, "lblWeight", "ความหนาตัวเลข", [["700", "หนา"], ["400", "ปกติ"]], "700") +
+                popRange("lblFs", "ขนาดตัวเลข", 7, 20, 0.5, cardOpt(id, "lblFs", c.fs), "px", c.fs, "data-opt");
+            h += sec("labels", "📊 ตัวเลขบนกราฟ", cb, true);
+        }
+
+        // เส้นสัญญาจ้าง
+        if (o.contract) {
+            var cl = popCheck(id, "cLine", "แสดงเส้นสัญญาจ้าง", true) +
+                popCheck(id, "cTag", "แสดงป้ายตัวเลข % ชี้ที่เส้น", true) +
+                popSelect(id, "cDash", "ลักษณะเส้น", [["dash", "เส้นประ"], ["long", "เส้นประยาว"], ["dot", "จุดไข่ปลา"], ["solid", "เส้นทึบ"]], "dash") +
+                popRange("cWidth", "ความหนาเส้น", 1, 6, 0.5, cardOpt(id, "cWidth", 2.5), "px", 2.5, "data-opt") +
+                popRange("cTagFs", "ขนาดป้าย %", 9, 18, 0.5, cardOpt(id, "cTagFs", 12), "px", 12, "data-opt");
+            h += sec("contract", "➖ เส้นสัญญาจ้าง 95%", cl, false);
+        }
+
+        // ข้อความ
+        var reg = TEXT_REG[id] || {};
+        var texts = cardCfg(id).texts || {};
+        var keys = Object.keys(reg).sort(function (a, b) { return (a === "title" ? -2 : a === "sub" ? -1 : 0) - (b === "title" ? -2 : b === "sub" ? -1 : 0); });
+        var tb = keys.map(function (k) {
+            var cur = texts[k] != null ? texts[k] : "";
+            return '<label class="cp-txt"><span>' + esc(TEXT_LABELS[k] || reg[k]) + '</span><input type="text" data-txt="' + esc(k) + '" value="' + esc(cur) + '" placeholder="' + esc(reg[k]) + '"></label>';
+        }).join("");
+        h += sec("text", "✏️ เปลี่ยนข้อความ (" + keys.length + ")", '<p class="cp-hint">พิมพ์ข้อความใหม่แล้วกด Enter · เว้นว่าง = ใช้ข้อความเดิม</p>' + tb, false);
+
         h += '<div class="cp-foot"><button type="button" class="pill" data-pop-reset>คืนค่าเริ่มต้นการ์ดนี้</button></div>';
 
         var pop = document.createElement("div");
@@ -214,26 +336,41 @@
         var w = pop.offsetWidth;
         pop.style.top = (window.scrollY + r.bottom + 8) + "px";
         pop.style.left = Math.max(10, Math.min(window.scrollX + r.right - w, window.scrollX + document.documentElement.clientWidth - w - 10)) + "px";
+        pop.scrollTop = scroll;
 
-        var redraw = function () { if (/^(trendCard|llCard|lfCard)$/.test(id)) redrawCharts(); };
+        var redraw = function () { rerenderCard(id); };
         pop.addEventListener("input", function (e) {
             var i = e.target;
             if (i.dataset.cvar) {
                 var gl = cssVar(i.dataset.cvar);
                 setCardValue(id, i.dataset.cvar, i.value.toLowerCase() === gl.toLowerCase() ? null : i.value, true);
+                var code = i.parentNode.querySelector("code");
+                if (code) code.textContent = i.value.toUpperCase();
             } else if (i.dataset.rvar) {
-                var def = o.ranges.filter(function (x) { return x[0] === i.dataset.rvar; })[0][4];
                 var n = Number(i.value);
-                setCardValue(id, i.dataset.rvar, n === def ? null : n, true);
-                i.previousElementSibling.querySelector("em").textContent = n + " px";
-            } else if (i.dataset.opt === "barW") {
-                var b = Number(i.value);
-                setCardValue(id, "barW", b === (settings.barW || 0) ? null : b);
-                i.previousElementSibling.querySelector("em").textContent = b ? b + " px" : "อัตโนมัติ";
-            } else if (i.dataset.opt === "labels") {
-                setCardValue(id, "labels", i.checked ? null : false);
+                setCardValue(id, i.dataset.rvar, n === Number(i.dataset.def) ? null : n, true);
+                i.previousElementSibling.querySelector("em").textContent = numTxt(n) + " px";
+                if (!/^(trendCard|llCard|lfCard)$/.test(id) || i.dataset.rvar !== "--chart-h") return;
+            } else if (i.dataset.opt) {
+                var k = i.dataset.opt, def = i.dataset.def, val;
+                if (i.type === "checkbox") { val = i.checked; def = def === "1"; }
+                else if (i.type === "range" || /^-?\d+(\.\d+)?$/.test(i.value)) { val = Number(i.value); def = Number(def); }
+                else val = i.value;
+                setCardValue(id, k, val === def ? null : val);
+                if (i.type === "range") {
+                    i.previousElementSibling.querySelector("em").textContent = k === "barW" && !val ? "อัตโนมัติ" : numTxt(val) + " " + i.dataset.unit;
+                }
             } else return;
             redraw();
+        });
+        pop.addEventListener("change", function (e) {
+            var i = e.target;
+            if (!i.dataset.txt) return;
+            setCardValue(id, i.dataset.txt, i.value.trim() === "" ? null : i.value, false, "texts");
+            redraw();
+        });
+        pop.addEventListener("keydown", function (e) {
+            if (e.key === "Enter" && e.target.dataset.txt) e.target.blur();
         });
         pop.addEventListener("click", function (e) {
             if (e.target.closest("[data-pop-close]")) { closeCardPop(); return; }
@@ -243,11 +380,59 @@
                 saveSettings();
                 applyCardSettings();
                 redraw();
-                closeCardPop();
-                openCardPop(id, btn);
+                openCardPop(id, btn, true);
                 toast("คืนค่าการ์ดนี้แล้ว");
             }
         });
+    }
+
+    // วาดการ์ดใหม่หลังเปลี่ยนค่า (ไม่ต้องโหลดข้อมูลใหม่)
+    var rerenderTimer = {};
+    function rerenderCard(id) {
+        clearTimeout(rerenderTimer[id]);
+        rerenderTimer[id] = setTimeout(function () {
+            var fn = { kpiCard: renderKPI, planNorth: renderPlans, planWest: renderPlans, trendCard: renderTrend,
+                       chgCard: renderChanges, incCard: renderIncidents, llCard: renderLineLoad, lfCard: renderLoadFactor }[id];
+            if (fn) fn();
+            applyHeadTexts();
+        }, /^(trendCard|llCard|lfCard)$/.test(id) ? 120 : 0);
+    }
+
+    /* ---- ตัวเลขบนกราฟ (ใช้ร่วมกันทุกกราฟ) ---- */
+    var LBL_POS = { end: ["end", "end"], inEnd: ["end", "start"], center: ["center", "center"], base: ["start", "end"] };
+
+    function chartLabels(id, ax, extra) {
+        var c = CARD_OPTS[id].chart;
+        var show = !!cardOpt(id, "labels", c.on !== false);
+        var pos = cardOpt(id, "lblPos", c.pos);
+        var rot = Number(cardOpt(id, "lblRot", c.rot));
+        var dec = Number(cardOpt(id, "dec", c.dec));
+        var col = cardOpt(id, "lblColor", "auto");
+        var p = LBL_POS[pos] || LBL_POS.end;
+        if (c.line) p = pos === "inEnd" ? ["center", "bottom"] : pos === "center" ? ["center", "center"] : ["center", "top"];
+        var cfg = {
+            display: show,
+            anchor: p[0],
+            align: p[1],
+            rotation: rot,
+            offset: 3,
+            clamp: true,
+            font: { size: Number(cardOpt(id, "lblFs", c.fs)), weight: String(cardOpt(id, "lblWeight", "700")) },
+            color: function (ctx) {
+                if (col === "bar") { var v = ctx.dataset.borderColor || ctx.dataset.backgroundColor; return Array.isArray(v) ? v[0] : v; }
+                if (col !== "auto") return col;
+                return pos === "end" || c.line ? ax.label : "#ffffff";
+            },
+            formatter: function (v) { return v == null ? "" : fmt(v, dec) + ((extra && extra.suffix) || ""); }
+        };
+        // ที่ว่างด้านบนกราฟสำหรับตัวเลขที่อยู่เหนือแท่ง
+        var fs = cfg.font.size;
+        var pad = show && (pos === "end" || c.line) ? (rot === 0 ? fs + 12 : rot === -45 ? fs * 3 + 8 : fs * 4.5 + 6) : 8;
+        return { cfg: cfg, show: show, pad: Math.round(pad) };
+    }
+
+    function chartFonts(id) {
+        return { tick: Number(cardOpt(id, "tickFs", 12)), leg: Number(cardOpt(id, "legFs", 13)) };
     }
 
     /* ---------------- สถานะ ---------------- */
@@ -396,6 +581,7 @@
         renderLineLoad();
         renderLoadFactor();
         renderEditBars();
+        applyHeadTexts();
 
         if (firstRender && window.SiteFX) {
             SiteFX.countUpAll(".tile b, .dist .r b, .ll-box b");
@@ -534,40 +720,48 @@
 
     function renderKPI() {
         var s = statById[state.month] || {};
+        var K = "kpiCard";
+        var pd = Number(cardOpt(K, "pctDec", 2));
+        var cd = Number(cardOpt(K, "cancelDec", 0));
         var rows = [
             ["onTime", "ความตรงต่อเวลา", "ขบวนรถล่าช้าไม่เกิน 10 นาที"],
             ["reliability", "ความน่าเชื่อถือในการให้บริการ", "ตามจำนวนเที่ยววิ่ง"],
             ["availability", "ความพร้อมของรถไฟฟ้า", "ตามจำนวนขบวน"],
             ["cancelled", "การยกเลิกเที่ยววิ่ง", "เที่ยว"]
         ];
+        var lines = [["north", "t-n", "สายเหนือ"], ["west", "t-w", "สายตะวันตก"], ["total", "t-t", "ทั้งสองสาย"]];
+        var passTxt = T(K, "pass", "✓ ผ่าน 95%");
+        var failTxt = T(K, "fail", "ต่ำกว่า 95%");
         var html = "";
         rows.forEach(function (r) {
             var v = s[r[0]] || {};
-            html += '<div class="kpi-lbl"><i><svg viewBox="0 0 24 24">' + ICONS[r[0]] + "</svg></i><div><b>" + r[1] + "</b><small>" + r[2] + "</small></div></div>";
-            [["north", "t-n", "สายเหนือ"], ["west", "t-w", "สายตะวันตก"], ["total", "t-t", "ทั้งสองสาย"]].forEach(function (c) {
+            html += '<div class="kpi-lbl"><i><svg viewBox="0 0 24 24">' + ICONS[r[0]] + "</svg></i><div><b>" + esc(T(K, "r_" + r[0], r[1])) + "</b><small>" + esc(T(K, "rs_" + r[0], r[2])) + "</small></div></div>";
+            lines.forEach(function (c) {
                 var val = v[c[0]];
                 var badge = "";
                 var txt;
                 if (r[0] === "cancelled") {
-                    txt = fmt(val, 0);
+                    txt = fmt(val, cd);
                 } else {
-                    txt = pct(val);
-                    if (val != null) badge = val >= CONTRACT ? '<span class="badge">✓ ผ่าน 95%</span>' : '<span class="badge fail">ต่ำกว่า 95%</span>';
+                    txt = val == null || isNaN(val) ? "–" : fmt(val, pd) + "%";
+                    if (val != null) badge = val >= CONTRACT ? '<span class="badge">' + esc(passTxt) + "</span>" : '<span class="badge fail">' + esc(failTxt) + "</span>";
                 }
-                html += '<div class="tile ' + c[1] + '"><small>' + c[2] + "</small>" + badge + "<b>" + txt + "</b></div>";
+                html += '<div class="tile ' + c[1] + '"><small>' + esc(T(K, "l_" + c[0], c[2])) + "</small>" + badge + "<b>" + txt + "</b></div>";
             });
         });
         $("#kpiGrid").innerHTML = html;
 
         var dist = s.distance || {}, trips = s.trips || {};
-        var box = function (title, o, dec, unit) {
-            return "<div><h4>" + title + '</h4><div class="r">' +
-                '<div class="n"><small>สายเหนือ</small><b>' + fmt(o.north, dec) + "</b></div>" +
-                '<div class="w"><small>สายตะวันตก</small><b>' + fmt(o.west, dec) + "</b></div>" +
-                '<div class="t"><small>รวม (' + unit + ")</small><b>" + fmt(o.total, dec) + "</b></div></div></div>";
+        var box = function (key, title, o, dec, totalLbl) {
+            return "<div><h4>" + esc(T(K, key, title)) + '</h4><div class="r">' +
+                '<div class="n"><small>' + esc(T(K, key + "_n", "สายเหนือ")) + "</small><b>" + fmt(o.north, dec) + "</b></div>" +
+                '<div class="w"><small>' + esc(T(K, key + "_w", "สายตะวันตก")) + "</small><b>" + fmt(o.west, dec) + "</b></div>" +
+                '<div class="t"><small>' + esc(T(K, key + "_t", totalLbl)) + "</small><b>" + fmt(o.total, dec) + "</b></div></div></div>";
         };
-        $("#distBox").innerHTML = box("ระยะทางที่วิ่งให้บริการ", dist, 2, "กม.") + box("จำนวนเที่ยววิ่งที่ให้บริการ", trips, 0, "เที่ยว");
-        $("#kpiNote").textContent = "เดือน" + M.full(state.month) + " · เทียบเกณฑ์สัญญาจ้าง 95%";
+        $("#distBox").innerHTML =
+            box("dist", "ระยะทางที่วิ่งให้บริการ (กิโลเมตร)", dist, Number(cardOpt(K, "distDec", 2)), "รวม (กม.)") +
+            box("trip", "จำนวนเที่ยววิ่งที่ให้บริการ (เที่ยว)", trips, Number(cardOpt(K, "tripDec", 0)), "รวม (เที่ยว)");
+        $("#kpiNote").textContent = T(K, "sub", "เดือน" + M.full(state.month) + " · เทียบเกณฑ์สัญญาจ้าง 95%");
     }
 
     /* =========================================================
@@ -629,14 +823,14 @@
         var g = function (key, side) { return months.map(function (id) { var s = statById[id]; return s && s[key] ? s[key][side] : null; }); };
         if (metric === "total") {
             return [
-                { label: "ตรงต่อเวลา", data: g("onTime", "total"), color: cssVar("--c-north", "trendCard") },
-                { label: "น่าเชื่อถือ", data: g("reliability", "total"), color: cssVar("--c-west", "trendCard") },
-                { label: "ความพร้อม", data: g("availability", "total"), color: cssVar("--c-total", "trendCard") }
+                { label: T("trendCard", "s_onTime", "ตรงต่อเวลา"), data: g("onTime", "total"), color: cssVar("--c-north", "trendCard") },
+                { label: T("trendCard", "s_reliability", "น่าเชื่อถือ"), data: g("reliability", "total"), color: cssVar("--c-west", "trendCard") },
+                { label: T("trendCard", "s_availability", "ความพร้อม"), data: g("availability", "total"), color: cssVar("--c-total", "trendCard") }
             ];
         }
         return [
-            { label: "สายเหนือ", data: g(metric, "north"), color: cssVar("--c-north", "trendCard") },
-            { label: "สายตะวันตก", data: g(metric, "west"), color: cssVar("--c-west", "trendCard") }
+            { label: T("trendCard", "s_north", "สายเหนือ"), data: g(metric, "north"), color: cssVar("--c-north", "trendCard") },
+            { label: T("trendCard", "s_west", "สายตะวันตก"), data: g(metric, "west"), color: cssVar("--c-west", "trendCard") }
         ];
     }
 
@@ -646,7 +840,69 @@
         return "1 " + M.abbr(a) + " – " + M.lastDay(b) + " " + M.abbr(b);
     }
 
+    var DASHES = { dash: [6, 5], long: [14, 6], dot: [2, 4], solid: [] };
+
+    // ป้าย "95%" ด้านขวาของกราฟ พร้อมลูกศรชี้ที่เส้นสัญญาจ้าง + วาดเส้นเต็มความกว้างกราฟ (อยู่หน้าแท่ง)
+    var contractPlugin = {
+        id: "contractLine",
+        afterDatasetsDraw: function (chart) {
+            var ds = chart.data.datasets;
+            var i = -1;
+            ds.forEach(function (d, k) { if (d._contract) i = k; });
+            if (i < 0 || !chart.isDatasetVisible(i)) return;
+            var d = ds[i];
+            var y = chart.scales.y.getPixelForValue(CONTRACT);
+            var a = chart.chartArea;
+            if (y < a.top - 1 || y > a.bottom + 1) return;
+            var ctx = chart.ctx;
+            ctx.save();
+            ctx.strokeStyle = d.borderColor;
+            ctx.lineWidth = d.borderWidth;
+            ctx.setLineDash(d.borderDash || []);
+            ctx.beginPath();
+            ctx.moveTo(a.left, y);
+            ctx.lineTo(a.right, y);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            if (d._tag) {
+                var fs = d._tagFs;
+                ctx.font = "700 " + fs + "px Sarabun, sans-serif";
+                var w = ctx.measureText(d._tag).width + 12, h = fs + 9;
+                var x = a.right + 9;
+                ctx.fillStyle = d.borderColor;
+                ctx.beginPath();
+                ctx.moveTo(a.right + 1, y);
+                ctx.lineTo(x + 1, y - 5);
+                ctx.lineTo(x + 1, y + 5);
+                ctx.closePath();
+                ctx.fill();
+                ctx.beginPath();
+                if (ctx.roundRect) ctx.roundRect(x, y - h / 2, w, h, 6); else ctx.rect(x, y - h / 2, w, h);
+                ctx.fill();
+                ctx.fillStyle = "#ffffff";
+                ctx.textBaseline = "middle";
+                ctx.fillText(d._tag, x + 6, y + 0.5);
+            }
+            ctx.restore();
+        }
+    };
+
+    // สัญลักษณ์เส้นประในคำอธิบายสี (Chart.js วาดเป็นเส้นทึบ จึงใช้รูป SVG แทน)
+    var dashImgs = {};
+    function dashLegendImg(color, dash, width) {
+        var key = color + "|" + dash.join(",") + "|" + width;
+        if (dashImgs[key]) return dashImgs[key];
+        var img = new Image(24, 12);
+        var da = dash.length ? ' stroke-dasharray="' + dash.map(function (n) { return Math.max(1.5, n * 0.75); }).join(" ") + '"' : "";
+        img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(
+            '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="12"><line x1="1" y1="6" x2="23" y2="6" stroke="' + color + '" stroke-width="' + Math.min(4, width) + '"' + da + "/></svg>");
+        img.onload = function () { redrawCharts(); };
+        dashImgs[key] = img;
+        return img;
+    }
+
     function makeTrendChart(canvas, metric, months, opts) {
+        var C = "trendCard";
         var series = trendSeries(metric, months);
         var all = [];
         series.forEach(function (s) { s.data.forEach(function (v) { if (v != null) all.push(v); }); });
@@ -655,6 +911,11 @@
         var ax = axisColors();
         var labels = months.map(function (id) { return M.abbr(id); });
         var many = months.length > 16;
+        var lbl = chartLabels(C, ax);
+        var showLbl = lbl.show && !!opts.labels && !many;
+        lbl.cfg.display = showLbl;
+        var fonts = chartFonts(C);
+        var bw = cardOpt(C, "barW", settings.barW);
 
         var datasets = series.map(function (s) {
             return {
@@ -664,48 +925,66 @@
                 data: s.data,
                 backgroundColor: s.color,
                 borderRadius: 6,
-                barThickness: cardOpt("trendCard", "barW", settings.barW) || undefined,
-                maxBarThickness: cardOpt("trendCard", "barW", settings.barW) || 34,
-                datalabels: {
-                    display: !!opts.labels && !many && cardOpt("trendCard", "labels", true),
-                    anchor: "end",
-                    align: "end",
-                    rotation: -90,
-                    offset: 2,
-                    color: ax.label,
-                    font: { size: 10.5, weight: "700" },
-                    formatter: function (v) { return v == null ? "" : (+v).toFixed(2); }
-                }
+                barThickness: bw || undefined,
+                maxBarThickness: bw || 34,
+                datalabels: lbl.cfg
             };
         });
-        datasets.push({
-            type: "line",
-            order: 0,
-            label: "สัญญาจ้าง 95%",
-            data: months.map(function () { return CONTRACT; }),
-            borderColor: cssVar("--c-contract", "trendCard"),
-            borderDash: [6, 5],
-            borderWidth: 2.5,
-            pointRadius: 0,
-            datalabels: { display: false }
-        });
+        var cLine = cardOpt(C, "cLine", true);
+        var tag = cLine && cardOpt(C, "cTag", true) ? T(C, "cTagTxt", CONTRACT + "%") : "";
+        var tagFs = Number(cardOpt(C, "cTagFs", 12));
+        if (cLine) {
+            datasets.push({
+                type: "line",
+                order: 0,
+                label: T(C, "contract", "สัญญาจ้าง 95%"),
+                data: months.map(function () { return CONTRACT; }),
+                borderColor: cssVar("--c-contract", C),
+                backgroundColor: cssVar("--c-contract", C),
+                borderDash: DASHES[cardOpt(C, "cDash", "dash")] || DASHES.dash,
+                borderWidth: Number(cardOpt(C, "cWidth", 2.5)),
+                showLine: false,
+                pointRadius: 0,
+                pointHoverRadius: 0,
+                pointStyle: "line",
+                datalabels: { display: false },
+                _contract: true,
+                _tag: tag,
+                _tagFs: tagFs
+            });
+        }
 
         return new Chart(canvas, {
             data: { labels: labels, datasets: datasets },
-            plugins: window.ChartDataLabels ? [window.ChartDataLabels] : [],
+            plugins: (window.ChartDataLabels ? [window.ChartDataLabels] : []).concat([contractPlugin]),
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
                 animation: { duration: firstRender ? 900 : 350 },
-                layout: { padding: { top: opts.labels ? 46 : 6 } },
+                layout: { padding: { top: showLbl ? lbl.pad : 8, right: tag ? Math.round(tag.length * tagFs * 0.62 + 26) : 4 } },
                 interaction: { mode: "index", intersect: false },
                 plugins: {
-                    legend: { position: "bottom", labels: { color: ax.tick, usePointStyle: true, boxWidth: 10, font: { family: "Sarabun", size: 13 } } },
+                    legend: {
+                        position: "bottom",
+                        labels: {
+                            color: ax.tick, usePointStyle: true, boxWidth: 10, font: { family: "Sarabun", size: fonts.leg },
+                            generateLabels: function (chart) {
+                                return Chart.defaults.plugins.legend.labels.generateLabels(chart).map(function (it) {
+                                    var d = chart.data.datasets[it.datasetIndex];
+                                    if (d && d._contract) {
+                                        var img = dashLegendImg(d.borderColor, d.borderDash || [], d.borderWidth);
+                                        if (img.complete) { it.pointStyle = img; it.text = "\u2003" + it.text; }
+                                    }
+                                    return it;
+                                });
+                            }
+                        }
+                    },
                     tooltip: { callbacks: { label: function (c) { return c.dataset.label + ": " + (c.raw == null ? "–" : (+c.raw).toFixed(2) + "%"); } } }
                 },
                 scales: {
-                    x: { grid: { display: false }, ticks: { color: ax.tick, font: { family: "Sarabun", size: 12 }, autoSkip: true, maxRotation: 0 } },
-                    y: { min: min, max: 100, grid: { color: ax.grid }, ticks: { color: ax.tick, callback: function (v) { return v + "%"; } } }
+                    x: { grid: { display: false }, ticks: { color: ax.tick, font: { family: "Sarabun", size: fonts.tick }, autoSkip: true, maxRotation: 0 } },
+                    y: { min: min, max: 100, grid: { color: ax.grid }, ticks: { color: ax.tick, font: { size: fonts.tick }, callback: function (v) { return v + "%"; } } }
                 }
             }
         });
@@ -724,8 +1003,8 @@
         $$("#trendTabs button").forEach(function (b) { b.classList.toggle("is-on", b.dataset.metric === state.trendMetric); });
 
         var rangeLbl = { "13": "13 เดือนล่าสุด", fy: "ปีงบ " + M.fiscalBE(state.month), cal: "ปี " + M.yearBE(state.month), all: "ทั้งหมด" }[state.trendRange];
-        $("#trendTitle").textContent = state.expanded ? "สถิติย้อนหลัง · " + rangeLbl + " · ทุกกราฟ" : METRICS[state.trendMetric][0].replace("สถิติ", "สถิติ" + (state.trendRange === "13" ? "ย้อนหลัง 13 เดือน · " : "")) ;
-        $("#trendNote").textContent = (state.expanded ? "4 กราฟ" : METRICS[state.trendMetric][1]) + " · " + rangeText(months) + " · เส้นประ = สัญญาจ้าง 95%";
+        $("#trendTitle").textContent = T("trendCard", "title", state.expanded ? "สถิติย้อนหลัง · " + rangeLbl + " · ทุกกราฟ" : T("trendCard", "m_" + state.trendMetric, METRICS[state.trendMetric][0]).replace("สถิติ", "สถิติ" + (state.trendRange === "13" ? "ย้อนหลัง 13 เดือน · " : "")));
+        $("#trendNote").textContent = T("trendCard", "sub", (state.expanded ? "4 กราฟ" : T("trendCard", "md_" + state.trendMetric, METRICS[state.trendMetric][1])) + " · " + rangeText(months) + " · เส้นประ = สัญญาจ้าง 95%");
 
         Object.keys(charts).forEach(function (k) { if (k.indexOf("trend") === 0) destroyChart(k); });
 
@@ -735,8 +1014,8 @@
         }
         var keys = ["onTime", "reliability", "availability", "total"];
         $("#trendAll").innerHTML = keys.map(function (k, i) {
-            return '<div class="subchart" id="sub' + i + '"><div class="card-head"><div class="grow"><h3>' + METRICS[k][0] + "</h3><p>" +
-                METRICS[k][1] + " · " + rangeText(months) + '</p></div><div class="head-tools"><button type="button" class="pill" data-png="sub' + i + '">PNG</button></div></div>' +
+            return '<div class="subchart" id="sub' + i + '"><div class="card-head"><div class="grow"><h3>' + esc(T("trendCard", "m_" + k, METRICS[k][0])) + "</h3><p>" +
+                esc(T("trendCard", "md_" + k, METRICS[k][1])) + " · " + rangeText(months) + '</p></div><div class="head-tools"><button type="button" class="pill" data-png="sub' + i + '">PNG</button></div></div>' +
                 '<div class="chart-box"><canvas id="trendC' + i + '"></canvas></div></div>';
         }).join("");
         keys.forEach(function (k, i) {
@@ -782,7 +1061,7 @@
         });
         html += '<tr class="sum"><td>รวม</td><td colspan="2" class="hot">' + rows.length + " ครั้ง</td>" + (ed ? "<td class=\"act\"></td>" : "") + "</tr></tbody>";
         t.innerHTML = html;
-        $("#chgNote").textContent = "เดือน" + M.full(state.month) + " · ตั้งแต่วันที่ 1 – " + M.lastDay(state.month) + " " + M.abbr(state.month);
+        $("#chgNote").textContent = T("chgCard", "sub", "เดือน" + M.full(state.month) + " · ตั้งแต่วันที่ 1 – " + M.lastDay(state.month) + " " + M.abbr(state.month));
         $('[data-add="chg"]').hidden = !ed;
         $('[data-edit="chg"]').textContent = ed ? "✓ เสร็จสิ้น" : "แก้ไข";
         $('[data-edit="chg"]').classList.toggle("is-on", ed);
@@ -908,7 +1187,7 @@
         t.innerHTML = html;
 
         var totC = all.reduce(function (a, r) { return a + (r.Cancelled || 0); }, 0);
-        $("#incNote").textContent = "เดือน" + M.full(state.month) + " · " + all.length + " เหตุการณ์ · ยกเลิกรวม " + fmt(totC) + " เที่ยว";
+        $("#incNote").textContent = T("incCard", "sub", "เดือน" + M.full(state.month) + " · " + all.length + " เหตุการณ์ · ยกเลิกรวม " + fmt(totC) + " เที่ยว");
         $('[data-add="inc"]').hidden = !ed;
         $('[data-edit="inc"]').textContent = ed ? "✓ เสร็จสิ้น" : "แก้ไข";
         $('[data-edit="inc"]').classList.toggle("is-on", ed);
@@ -991,10 +1270,11 @@
         var info = D.forMonth(model.lineLoadInfo, state.month).filter(function (r) { return r.Line === state.llLine; })[0] || {};
         var has = rows.some(function (r) { return r.Down != null || r.Up != null; });
         var monthly = String(info.Basis || "").toLowerCase() === "month";
-        $("#llTitle").textContent = monthly ? "Line Load ผู้โดยสารสะสมรายช่วงสถานี" : "Line Load ช่วงเวลาเร่งด่วน";
+        var C = "llCard";
+        $("#llTitle").textContent = monthly ? T(C, "titleM", "Line Load ผู้โดยสารสะสมรายช่วงสถานี") : T(C, "title", "Line Load ช่วงเวลาเร่งด่วน");
         $("#llNote").textContent = monthly
-            ? "ผู้โดยสารสะสมทั้งเดือนในแต่ละช่วงสถานี (รูปแบบรายงานก่อน ต.ค. 2567) · ไม่รวม EMV Contactless gate"
-            : "คำนวณเฉพาะผู้โดยสารที่เข้าระบบผ่าน AFC ของรถไฟฟ้าสายสีแดง ไม่รวม EMV Contactless gate";
+            ? T(C, "subM", "ผู้โดยสารสะสมทั้งเดือนในแต่ละช่วงสถานี (รูปแบบรายงานก่อน ต.ค. 2567) · ไม่รวม EMV Contactless gate")
+            : T(C, "sub", "คำนวณเฉพาะผู้โดยสารที่เข้าระบบผ่าน AFC ของรถไฟฟ้าสายสีแดง ไม่รวม EMV Contactless gate");
         $("#llEmpty").hidden = has;
         $("#llCard .ll-body").hidden = !has;
         if (!has) return;
@@ -1009,6 +1289,9 @@
         });
 
         var ax = axisColors();
+        var lbl = chartLabels(C, ax);
+        lbl.cfg.display = lbl.show && segs.length <= 14;
+        var fonts = chartFonts(C);
         // ให้แท่ง Down/Up ของแต่ละช่วงอยู่ชิดกัน ไม่ว่าจะมีกี่ช่วง
         var plotW = Math.max(200, ($("#llChart").parentNode.clientWidth || 800) - 80);
         var catW = plotW / Math.max(1, segs.length);
@@ -1020,22 +1303,22 @@
             data: {
                 labels: segs.map(function (s) { return s.label; }),
                 datasets: [
-                    Object.assign({ label: monthly ? "Down (เข้าเมือง)" : "Down (เข้าเมือง " + (info.DownTime || "") + ")", data: segs.map(function (s) { return s.down; }), backgroundColor: cssVar("--c-total", "llCard") }, llBar),
-                    Object.assign({ label: monthly ? "Up (ออกเมือง)" : "Up (ออกเมือง " + (info.UpTime || "") + ")", data: segs.map(function (s) { return s.up; }), backgroundColor: cssVar("--c-north", "llCard") }, llBar)
+                    Object.assign({ label: T(C, "s_down", "Down (เข้าเมือง)").replace(/\)$/, monthly || !info.DownTime ? ")" : " " + info.DownTime + ")"), data: segs.map(function (s) { return s.down; }), backgroundColor: cssVar("--c-total", "llCard") }, llBar),
+                    Object.assign({ label: T(C, "s_up", "Up (ออกเมือง)").replace(/\)$/, monthly || !info.UpTime ? ")" : " " + info.UpTime + ")"), data: segs.map(function (s) { return s.up; }), backgroundColor: cssVar("--c-north", "llCard") }, llBar)
                 ]
             },
             plugins: window.ChartDataLabels ? [window.ChartDataLabels] : [],
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
-                layout: { padding: { top: 20 } },
+                layout: { padding: { top: lbl.cfg.display ? lbl.pad : 8 } },
                 plugins: {
-                    legend: { position: "bottom", labels: { color: ax.tick, usePointStyle: true, boxWidth: 10, font: { family: "Sarabun", size: 13 } } },
-                    datalabels: { anchor: "end", align: "end", color: ax.label, font: { size: 10.5, weight: "700" }, formatter: function (v) { return v == null ? "" : fmt(v); }, display: segs.length <= 14 && cardOpt("llCard", "labels", true) }
+                    legend: { position: "bottom", labels: { color: ax.tick, usePointStyle: true, boxWidth: 10, font: { family: "Sarabun", size: fonts.leg } } },
+                    datalabels: lbl.cfg
                 },
                 scales: {
-                    x: { grid: { display: false }, ticks: { color: ax.tick, font: { family: "Sarabun", size: 11.5 }, maxRotation: 0, autoSkip: false } },
-                    y: { beginAtZero: true, grid: { color: ax.grid }, ticks: { color: ax.tick }, title: { display: true, text: monthly ? "ผู้โดยสารสะสมทั้งเดือน (คน)" : "ผู้โดยสาร (คน/ชม.)", color: ax.tick } }
+                    x: { grid: { display: false }, ticks: { color: ax.tick, font: { family: "Sarabun", size: fonts.tick - 0.5 }, maxRotation: 0, autoSkip: false } },
+                    y: { beginAtZero: true, grid: { color: ax.grid }, ticks: { color: ax.tick, font: { size: fonts.tick } }, title: { display: true, text: monthly ? T(C, "yM", "ผู้โดยสารสะสมทั้งเดือน (คน)") : T(C, "y", "ผู้โดยสาร (คน/ชม.)"), color: ax.tick, font: { size: fonts.tick } } }
                 }
             }
         });
@@ -1060,12 +1343,12 @@
                 '<div class="ll-box dark"><small>' + (info.LoadUp != null || info.LoadDown != null ? "Line Load (สรุปทั้งเดือน)" : "ผู้โดยสารสะสมทั้งเดือน") + "</small><b>" +
                 (info.LoadUp != null || info.LoadDown != null ? pc(Math.max(info.LoadUp || 0, info.LoadDown || 0)) : fmt(Math.max(d ? d.v : 0, u ? u.v : 0))) +
                 "</b><span>Up " + pc(info.LoadUp) + " · Down " + pc(info.LoadDown) + "<br>Load Factor Up " + pc(info.LFUp) + " · Down " + pc(info.LFDown) + "</span></div>" +
-                mbox("สูงสุดขาเข้า (Down)", d) + mbox("สูงสุดขาออก (Up)", u);
+                mbox(T(C, "mDown", "สูงสุดขาเข้า (Down)"), d) + mbox(T(C, "mUp", "สูงสุดขาออก (Up)"), u);
             return;
         }
         $("#llSide").innerHTML =
-            '<div class="ll-box dark"><small>ความจุสูงสุด (Max Capacity)</small><b>' + fmt(cap) + "</b><span>คน/ชั่วโมง/ทิศทาง</span></div>" +
-            box("Max Line Load ขาเข้า (Down)", d, info.DownTime) + box("Max Line Load ขาออก (Up)", u, info.UpTime);
+            '<div class="ll-box dark"><small>' + esc(T(C, "bCap", "ความจุสูงสุด (Max Capacity)")) + "</small><b>" + fmt(cap) + "</b><span>" + esc(T(C, "bCapU", "คน/ชั่วโมง/ทิศทาง")) + "</span></div>" +
+            box(T(C, "bDown", "Max Line Load ขาเข้า (Down)"), d, info.DownTime) + box(T(C, "bUp", "Max Line Load ขาออก (Up)"), u, info.UpTime);
     }
 
     /* =========================================================
@@ -1096,14 +1379,17 @@
         var top = Math.max.apply(null, up.concat(down).filter(function (v) { return v != null; }).concat([1]));
         var yMax = Math.ceil(top * 1.15 / 5) * 5;
         var ax = axisColors();
+        var C = "lfCard";
+        var lbl = chartLabels(C, ax, { suffix: "%" });
+        var fonts = chartFonts(C);
 
         charts.lf = new Chart($("#lfChart"), {
             data: {
                 labels: rows.map(function (r) { return r.Period; }),
                 datasets: [
-                    { type: "line", label: "Up (ออกเมือง)", data: up, borderColor: cssVar("--c-north", "lfCard"), backgroundColor: cssVar("--c-north", "lfCard"), tension: 0.3, pointRadius: 3, borderWidth: 2.5 },
-                    { type: "line", label: "Down (เข้าเมือง)", data: down, borderColor: cssVar("--c-total", "lfCard"), backgroundColor: cssVar("--c-total", "lfCard"), tension: 0.3, pointRadius: 3, borderWidth: 2.5 },
-                    { type: "bar", label: "ช่วงเร่งด่วน", data: rows.map(function (r) { return r.Peak ? yMax : null; }), backgroundColor: isDark() ? "rgba(255,255,255,0.07)" : "rgba(27,20,22,0.07)", barPercentage: 1, categoryPercentage: 1, order: 10 }
+                    { type: "line", label: T(C, "s_up", "Up (ออกเมือง)"), data: up, datalabels: lbl.cfg, borderColor: cssVar("--c-north", "lfCard"), backgroundColor: cssVar("--c-north", "lfCard"), tension: 0.3, pointRadius: 3, borderWidth: 2.5 },
+                    { type: "line", label: T(C, "s_down", "Down (เข้าเมือง)"), data: down, datalabels: Object.assign({}, lbl.cfg, { align: { top: "bottom", bottom: "top" }[lbl.cfg.align] || lbl.cfg.align }), borderColor: cssVar("--c-total", "lfCard"), backgroundColor: cssVar("--c-total", "lfCard"), tension: 0.3, pointRadius: 3, borderWidth: 2.5 },
+                    { type: "bar", label: T(C, "s_peak", "ช่วงเร่งด่วน"), datalabels: { display: false }, data: rows.map(function (r) { return r.Peak ? yMax : null; }), backgroundColor: isDark() ? "rgba(255,255,255,0.07)" : "rgba(27,20,22,0.07)", barPercentage: 1, categoryPercentage: 1, order: 10 }
                 ]
             },
             plugins: window.ChartDataLabels ? [window.ChartDataLabels] : [],
@@ -1111,17 +1397,17 @@
                 responsive: true,
                 maintainAspectRatio: false,
                 interaction: { mode: "index", intersect: false },
+                layout: { padding: { top: lbl.show ? lbl.pad : 4 } },
                 plugins: {
-                    legend: { position: "bottom", labels: { color: ax.tick, usePointStyle: true, boxWidth: 10, font: { family: "Sarabun", size: 13 } } },
-                    datalabels: { display: false },
+                    legend: { position: "bottom", labels: { color: ax.tick, usePointStyle: true, boxWidth: 10, font: { family: "Sarabun", size: fonts.leg } } },
                     tooltip: {
                         filter: function (c) { return c.dataset.type === "line"; },
                         callbacks: { label: function (c) { return c.dataset.label + ": " + (c.raw == null ? "–" : c.raw.toFixed(2) + "%"); } }
                     }
                 },
                 scales: {
-                    x: { grid: { display: false }, ticks: { color: ax.tick, font: { family: "Sarabun", size: 11 }, maxRotation: 50 } },
-                    y: { min: 0, max: yMax, grid: { color: ax.grid }, ticks: { color: ax.tick, callback: function (v) { return v + "%"; } } }
+                    x: { grid: { display: false }, ticks: { color: ax.tick, font: { family: "Sarabun", size: fonts.tick - 1 }, maxRotation: 50 } },
+                    y: { min: 0, max: yMax, grid: { color: ax.grid }, ticks: { color: ax.tick, font: { size: fonts.tick }, callback: function (v) { return v + "%"; } } }
                 }
             }
         });
@@ -1133,7 +1419,7 @@
 
     function renderCustom() {
         var cp = function (def) {
-            return '<label class="cp"><input type="color" data-var="' + def[0] + '" value="' + color(def[0]) + '" /><span>' + def[1] + "</span><code>" + color(def[0]).toUpperCase() + "</code></label>";
+            return '<div class="cp-item"><label class="cp"><input type="color" data-var="' + def[0] + '" value="' + color(def[0]) + '" /><span>' + def[1] + "</span><code>" + color(def[0]).toUpperCase() + "</code></label>" + swatchRow() + "</div>";
         };
         $("#colorsData").innerHTML = COLOR_DEFS.data.map(cp).join("");
         $("#colorsTable").innerHTML = COLOR_DEFS.table.map(cp).join("");
@@ -1152,7 +1438,7 @@
         $("#rgBarV").textContent = settings.barW ? settings.barW + " px" : "อัตโนมัติ";
         $("#custPeek").innerHTML = ["--c-north", "--c-west", "--c-total", "--c-th"].map(function (v) { return '<i style="background:' + color(v) + '"></i>'; }).join("") +
             "<span>กว้าง " + settings.width + " · กราฟสูง " + settings.chartH + "</span>";
-        $$(".cp input").forEach(function (i) { i.value = color(i.dataset.var); i.parentNode.querySelector("code").textContent = color(i.dataset.var).toUpperCase(); });
+        $$(".cp input[data-var]").forEach(function (i) { i.value = color(i.dataset.var); i.parentNode.querySelector("code").textContent = color(i.dataset.var).toUpperCase(); });
     }
 
     var redrawTimer = null;
@@ -1355,6 +1641,14 @@
             if (g) { e.stopPropagation(); openCardPop(g.dataset.gear, g); return; }
             if (!e.target.closest("#cardPop")) closeCardPop();
         }, true);
+        // สีสำเร็จรูป: กดแล้วใส่ค่าในช่องเลือกสีข้าง ๆ
+        document.addEventListener("click", function (e) {
+            var sw = e.target.closest("[data-sw]");
+            if (!sw) return;
+            var inp = sw.closest(".cp-item").querySelector('input[type="color"]');
+            inp.value = sw.dataset.sw;
+            inp.dispatchEvent(new Event("input", { bubbles: true }));
+        });
         document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeCardPop(); });
 
         $("#yearTabs").addEventListener("click", function (e) {
@@ -1517,7 +1811,7 @@
         });
         $("#custCard").addEventListener("input", function (e) {
             var i = e.target;
-            if (i.matches(".cp input")) {
+            if (i.matches(".cp input[data-var]")) {
                 if (i.value.toLowerCase() === colorDefault(i.dataset.var).toLowerCase()) delete settings.colors[i.dataset.var];
                 else settings.colors[i.dataset.var] = i.value;
             } else if (i.id === "rgWidth") settings.width = Number(i.value);
