@@ -358,7 +358,7 @@
             }
 
             if (spec.colors && spec.colors[si]) colorSeries(ser, spec.colors[si]);
-            if (s.labels) setPointLabels(ser, s.labels, s.vals.length, spec.labelFmt, spec.keepLabelLayout);
+            if (s.labels) setPointLabels(ser, s.labels, s.vals.length, spec.labelFmt, spec.keepLabelLayout, s.labelPos);
         });
 
         // แกน Y
@@ -407,7 +407,7 @@
     };
 
     /* ป้ายตัวเลขเฉพาะจุดที่ต้องการ (idxs) · จุดอื่นซ่อน · fmt = รูปแบบตัวเลข เช่น "0.00%" */
-    function setPointLabels(ser, idxs, n, fmt, keepLayout) {
+    function setPointLabels(ser, idxs, n, fmt, keepLayout, posFn) {
         var dl = kids(ser, "c", "dLbls")[0];
         if (!dl) return;
         var doc = ser.ownerDocument;
@@ -435,11 +435,35 @@
                 var lay = keepLayout && shown && kids(shown, "c", "layout")[0];
                 if (lay) d.appendChild(lay.cloneNode(true));
                 if (fmt) { var f = el("numFmt", 0); f.removeAttribute("val"); f.setAttribute("formatCode", fmt); f.setAttribute("sourceLinked", "0"); d.appendChild(f); }
-                if (pos) d.appendChild(el("dLblPos", pos));
+                // พื้นหลังป้าย = สีเดียวกับเส้น/แท่ง · ตัวอักษรขาวหนา
+                var fill = seriesFill(ser);
+                if (fill) {
+                    var sp = make(doc, "c", "spPr");
+                    sp.appendChild(fill);
+                    var ln = make(doc, "a", "ln");
+                    ln.appendChild(make(doc, "a", "noFill"));
+                    sp.appendChild(ln);
+                    d.appendChild(sp);
+                    d.appendChild(doc.importNode(new DOMParser().parseFromString(
+                        '<c:txPr xmlns:c="' + NS.c + '" xmlns:a="' + NS.a + '"><a:bodyPr wrap="none" lIns="38100" tIns="19050" rIns="38100" bIns="19050" anchor="ctr"><a:spAutoFit/></a:bodyPr><a:lstStyle/>' +
+                        '<a:p><a:pPr><a:defRPr sz="1100" b="1"><a:solidFill><a:srgbClr val="FFFFFF"/></a:solidFill></a:defRPr></a:pPr><a:endParaRPr lang="th-TH"/></a:p></c:txPr>',
+                        "application/xml").documentElement, true));
+                }
+                var p = posFn ? posFn(i) : pos;
+                if (p) d.appendChild(el("dLblPos", p));
                 [["showLegendKey", 0], ["showVal", 1], ["showCatName", 0], ["showSerName", 0], ["showPercent", 0], ["showBubbleSize", 0]].forEach(function (x) { d.appendChild(el(x[0], x[1])); });
             }
             dl.insertBefore(d, anchor);
         }
+    }
+
+    // สีของซีรีส์ (แท่ง = พื้น · เส้น = สีเส้น) คืน a:solidFill ชุดใหม่
+    function seriesFill(ser) {
+        var sp = kids(ser, "c", "spPr")[0];
+        if (!sp) return null;
+        var f = kids(sp, "a", "solidFill")[0];
+        if (!f) { var ln = kids(sp, "a", "ln")[0]; f = ln && kids(ln, "a", "solidFill")[0]; }
+        return f ? f.cloneNode(true) : null;
     }
 
     // จุดค่าสูงสุดของแต่ละกลุ่มช่วงเวลา
@@ -755,7 +779,8 @@
                     { name: "Up (" + (info.UpTime || "") + " น.)", cats: cats, vals: rows.map(function (r) { return r.Up; }), labels: maxIdx(rows.map(function (r) { return r.Up; }), [rows.map(function (r, k) { return k; })]) }
                 ],
                 colors: [colors.total, colors.north],
-                keepLabelLayout: true
+                keepLabelLayout: true,
+                labelFmt: "#,##0"
             });
             var dl = await deck.doc(deck.slidePath(slideN));
             var mx = 0;
@@ -784,8 +809,9 @@
             await deck.chart(spec[2], {
                 series: [
                     { match: /peak/i, cats: periods, vals: lrows.map(function (r) { return r.Peak ? axMax : null; }) },
-                    { match: /\bup\b/i, cats: periods, vals: upV, labels: maxIdx(upV, grp) },
-                    { match: /\bdown\b/i, cats: periods, vals: dnV, labels: maxIdx(dnV, grp) }
+                    // ป้ายของเส้นที่อยู่สูงกว่า ณ จุดนั้นวางด้านบน อีกเส้นวางด้านล่าง → ไม่ทับกัน
+                    { match: /\bup\b/i, cats: periods, vals: upV, labels: maxIdx(upV, grp), labelPos: (function (u, d) { return function (i) { return (u[i] || 0) >= (d[i] || 0) ? "t" : "b"; }; })(upV, dnV) },
+                    { match: /\bdown\b/i, cats: periods, vals: dnV, labels: maxIdx(dnV, grp), labelPos: (function (u, d) { return function (i) { return (d[i] || 0) > (u[i] || 0) ? "t" : "b"; }; })(upV, dnV) }
                 ],
                 max: axMax,
                 min: 0,
