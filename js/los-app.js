@@ -265,7 +265,7 @@
         h += sec("color", "🎨 สี", o.colors.map(function (c) {
             var v = cardVarValue(id, c[0]);
             return '<div class="cp-item"><label class="cp"><input type="color" data-cvar="' + c[0] + '" value="' + v + '"><span>' + c[1] + "</span><code>" + v.toUpperCase() + "</code></label>" + swatchRow() + "</div>";
-        }).join(""), true);
+        }).join(""), false);
 
         // ขนาด
         var sz = (o.ranges || []).map(function (r) {
@@ -284,7 +284,7 @@
 
         // ทศนิยมของตัวเลขในการ์ด
         if (o.dec) {
-            h += sec("dec", "🔢 ทศนิยม", o.dec.map(function (d) { return popSelect(id, d[0], d[1], DEC_CHOICES, d[2]); }).join(""), true);
+            h += sec("dec", "🔢 ทศนิยม", o.dec.map(function (d) { return popSelect(id, d[0], d[1], DEC_CHOICES, d[2]); }).join(""), false);
         }
 
         // ตัวเลขบนกราฟ
@@ -299,7 +299,18 @@
                 popSelect(id, "lblColor", "สีตัวเลข", [["auto", "อัตโนมัติ"], ["bar", "สีเดียวกับแท่ง / เส้น"], ["#ffffff", "ขาว"], ["#1b1416", "ดำ"], ["#c8102e", "แดง"]], "auto") +
                 popSelect(id, "lblWeight", "ความหนาตัวเลข", [["700", "หนา"], ["400", "ปกติ"]], "700") +
                 popRange("lblFs", "ขนาดตัวเลข", 7, 20, 0.5, cardOpt(id, "lblFs", c.fs), "px", c.fs, "data-opt");
-            h += sec("labels", "📊 ตัวเลขบนกราฟ", cb, true);
+            if (c.line) {
+                var which = cardOpt(id, "lblWhich", "all");
+                cb += popSelect(id, "lblWhich", "แสดงตัวเลขที่จุดไหน", [["all", "ทุกจุด"], ["peak", "ค่าสูงสุดช่วง Peak เช้า / เย็น"], ["max", "ค่าสูงสุดของทั้งวัน"], ["pick", "เลือกช่วงเวลาเอง"]], "all") +
+                    popSelect(id, "lblSeries", "ของเส้นไหน", [["both", "Up และ Down"], ["up", "เฉพาะ Up"], ["down", "เฉพาะ Down"]], "both");
+                if (which === "pick") {
+                    var picks = cardOpt(id, "lblPicks", []);
+                    cb += '<div class="cp-picks"><p class="cp-hint">ติ๊กช่วงเวลาที่ต้องการให้แสดงตัวเลข</p>' + (lfPeriods.length ? lfPeriods.map(function (pd) {
+                        return '<label><input type="checkbox" data-pick="' + esc(pd) + '"' + (picks.indexOf(pd) !== -1 ? " checked" : "") + "> " + esc(pd) + "</label>";
+                    }).join("") : '<p class="cp-hint">เดือนนี้ไม่มีข้อมูล Load Factor</p>') + "</div>";
+                }
+            }
+            h += sec("labels", "📊 ตัวเลขบนกราฟ", cb, false);
         }
 
         // เส้นสัญญาจ้าง
@@ -341,7 +352,10 @@
         var redraw = function () { rerenderCard(id); };
         pop.addEventListener("input", function (e) {
             var i = e.target;
-            if (i.dataset.cvar) {
+            if (i.dataset.pick != null) {
+                var arr = $$('#cardPop input[data-pick]').filter(function (x) { return x.checked; }).map(function (x) { return x.dataset.pick; });
+                setCardValue(id, "lblPicks", arr.length ? arr : null);
+            } else if (i.dataset.cvar) {
                 var gl = cssVar(i.dataset.cvar);
                 setCardValue(id, i.dataset.cvar, i.value.toLowerCase() === gl.toLowerCase() ? null : i.value, true);
                 var code = i.parentNode.querySelector("code");
@@ -357,6 +371,12 @@
                 else if (i.type === "range" || /^-?\d+(\.\d+)?$/.test(i.value)) { val = Number(i.value); def = Number(def); }
                 else val = i.value;
                 setCardValue(id, k, val === def ? null : val);
+                if ((k === "lblWhich" || k === "lblSeries") && val !== def) {
+                    setCardValue(id, "labels", true);                  // เลือกจุดที่แสดง = เปิดตัวเลขให้เลย
+                    var chk = pop.querySelector('input[data-opt="labels"]');
+                    if (chk) chk.checked = true;
+                }
+                if (k === "lblWhich") { redraw(); setTimeout(function () { openCardPop(id, btn, true); }, 160); return; }
                 if (i.type === "range") {
                     i.previousElementSibling.querySelector("em").textContent = k === "barW" && !val ? "อัตโนมัติ" : numTxt(val) + " " + i.dataset.unit;
                 }
@@ -1355,6 +1375,45 @@
        Load Factor
        ========================================================= */
 
+    var lfPeriods = [];
+
+    // จุดที่จะแสดงตัวเลขบนกราฟ Load Factor · คืน null = ทุกจุด · [จุดของ Up, จุดของ Down]
+    function lfLabelPoints(rows, series) {
+        var C = "lfCard";
+        var which = cardOpt(C, "lblWhich", "all");
+        var only = cardOpt(C, "lblSeries", "both");
+        var all = function () { return rows.map(function (r, i) { return i; }); };
+        var pts;
+        if (which === "pick") {
+            var picks = cardOpt(C, "lblPicks", []);
+            pts = function () { return rows.map(function (r, i) { return picks.indexOf(r.Period) !== -1 ? i : -1; }).filter(function (i) { return i >= 0; }); };
+        } else if (which === "max" || which === "peak") {
+            // กลุ่มช่วงเวลา: ทั้งวัน หรือแต่ละช่วง Peak ที่ติดกัน (ไม่มีช่วง Peak = แบ่งเช้า/บ่ายที่ 12.00)
+            var groups = [];
+            if (which === "max") groups = [all()];
+            else {
+                var cur = null;
+                rows.forEach(function (r, i) {
+                    if (r.Peak) { if (!cur) { cur = []; groups.push(cur); } cur.push(i); } else cur = null;
+                });
+                if (!groups.length) {
+                    var hr = function (r) { var m = String(r.Period || "").match(/^\s*(\d+)/); return m ? Number(m[1]) : 0; };
+                    groups = [all().filter(function (i) { var h = hr(rows[i]); return h >= 4 && h < 12; }), all().filter(function (i) { var h = hr(rows[i]); return h >= 12; })];
+                }
+            }
+            return series.map(function (data, si) {
+                if ((only === "up" && si !== 0) || (only === "down" && si !== 1)) return [];
+                return groups.map(function (g) {
+                    var best = -1;
+                    g.forEach(function (i) { if (data[i] != null && (best < 0 || data[i] > data[best])) best = i; });
+                    return best;
+                }).filter(function (i) { return i >= 0; });
+            });
+        } else pts = all;
+        if (which === "all" && only === "both") return null;
+        return series.map(function (d, si) { return (only === "up" && si !== 0) || (only === "down" && si !== 1) ? [] : pts(); });
+    }
+
     function renderLoadFactor() {
         destroyChart("lf");
         $$("#lfLine button").forEach(function (b) { b.classList.toggle("is-on", b.dataset.line === state.lfLine); });
@@ -1382,6 +1441,9 @@
         var C = "lfCard";
         var lbl = chartLabels(C, ax, { suffix: "%" });
         var fonts = chartFonts(C);
+        lfPeriods = rows.map(function (r) { return r.Period; });
+        var allow = lfLabelPoints(rows, [up, down]);
+        if (lbl.show && allow) lbl.cfg.display = function (ctx) { return !!allow[ctx.datasetIndex] && allow[ctx.datasetIndex].indexOf(ctx.dataIndex) !== -1; };
 
         charts.lf = new Chart($("#lfChart"), {
             data: {

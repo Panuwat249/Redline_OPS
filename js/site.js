@@ -167,7 +167,34 @@
         });
     }
 
-    window.SiteFX = { countUp: countUp, countUpAll: countUpAll, bindCollapse: bindCollapse };
+    /* ---------------- แผงตั้งค่า: หมวดกาง/หุบ ----------------
+       เปลี่ยน .ct-sec ที่มี .ct-label เป็น <details> ยุบไว้ก่อน · จำหมวดที่กางไว้ระหว่างที่แผงยังเปิดอยู่ */
+    var foldOpen = {};
+    function foldSections(root, key, fresh) {
+        if (fresh || !foldOpen[key]) foldOpen[key] = {};
+        var st = foldOpen[key];
+        Array.prototype.forEach.call(root.querySelectorAll(".ct-sec"), function (sec) {
+            var lbl = sec.firstElementChild;
+            if (!lbl || !lbl.classList.contains("ct-label")) return;
+            var name = lbl.textContent.replace(/\s*\(\d+\)\s*$/, "").trim();
+            var d = document.createElement("details");
+            d.className = sec.className + " ct-fold";
+            var sum = document.createElement("summary");
+            sum.className = "ct-label";
+            sum.innerHTML = lbl.innerHTML;
+            sec.removeChild(lbl);
+            var body = document.createElement("div");
+            body.className = "ct-fold-body";
+            while (sec.firstChild) body.appendChild(sec.firstChild);
+            d.appendChild(sum);
+            d.appendChild(body);
+            if (st[name]) d.open = true;
+            d.addEventListener("toggle", function () { st[name] = d.open; });
+            sec.parentNode.replaceChild(d, sec);
+        });
+    }
+
+    window.SiteFX = { countUp: countUp, countUpAll: countUpAll, bindCollapse: bindCollapse, foldSections: foldSections };
 
     document.addEventListener("DOMContentLoaded", function () {
         renderNav();

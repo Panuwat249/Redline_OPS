@@ -742,6 +742,7 @@
         var entry = registry[openId];
         if (!entry) return;
 
+        var fresh = !panelEl;
         var scrollTop = panelEl ? panelEl.querySelector(".ct-body").scrollTop : 0;
         if (panelEl) panelEl.remove();
 
@@ -915,6 +916,7 @@
             '<button type="button" class="ct-save">ดาวน์โหลดรูป PNG</button></div>';
 
         panelEl.innerHTML = html;
+        if (window.SiteFX && SiteFX.foldSections) SiteFX.foldSections(panelEl, "chart", fresh);
         document.body.appendChild(panelEl);
 
         positionPanel();

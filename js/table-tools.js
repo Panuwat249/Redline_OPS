@@ -602,6 +602,7 @@
     }
 
     function renderPanel() {
+        var fresh = !panelEl;
         var keep = panelEl ? panelEl.querySelector(".ct-body").scrollTop : 0;
         if (panelEl) panelEl.remove();
 
@@ -734,6 +735,7 @@
             '<button type="button" class="ct-save" data-tt-png="1">ดาวน์โหลดรูป PNG</button></div>';
 
         panelEl.innerHTML = h;
+        if (window.SiteFX && SiteFX.foldSections) SiteFX.foldSections(panelEl, "table", fresh);
         document.body.appendChild(panelEl);
         panelEl.querySelector(".ct-body").scrollTop = keep;
         wirePanel();

@@ -478,3 +478,17 @@
 
 /* ปุ่มทศนิยมมีข้อความยาวกว่าปกติเล็กน้อย */
 .ct-seg-sm button { white-space: nowrap; }
+
+/* หมวดในแผงตั้งค่า กาง/หุบได้ (SiteFX.foldSections) */
+.ct-fold { padding: 0; }
+.ct-fold > summary.ct-label {
+    display: flex; align-items: center; gap: 8px; margin: 0; padding: 12px 2px;
+    cursor: pointer; list-style: none; user-select: none; border-radius: 10px;
+}
+.ct-fold > summary.ct-label::-webkit-details-marker { display: none; }
+.ct-fold > summary.ct-label::after { content: "▸"; margin-left: auto; font-size: 12px; opacity: 0.7; transition: transform 0.15s; }
+.ct-fold[open] > summary.ct-label::after { transform: rotate(90deg); }
+.ct-fold > summary.ct-label:hover { color: #c8102e; }
+.ct-fold > summary.ct-label:focus-visible { outline: 2px solid #c8102e; outline-offset: 2px; }
+.ct-fold-body { padding: 0 0 14px; }
+:root[data-theme="dark"] .ct-fold > summary.ct-label:hover { color: #ff9aa8; }
