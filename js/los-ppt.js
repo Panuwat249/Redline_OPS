@@ -878,7 +878,7 @@
             rows.forEach(function (r) { mx = Math.max(mx, r.Down || 0, r.Up || 0); });
             if (info.MaxCapacity) setShapePara(dl, "Card Capacity", 0, 1, intText(info.MaxCapacity), true);
             setShapePara(dl, "Card Line Load", 0, 1, intText(mx), true);
-            if (info.MaxCapacity) setShapePara(dl, "Card Line Load", 0, 2, (mx / info.MaxCapacity * 100).toFixed(2), true);
+            if (info.MaxCapacity) setShapePara(dl, "Card Line Load", 0, 2, "(" + (mx / info.MaxCapacity * 100).toFixed(2) + "%)");   // ทั้งย่อหน้า (แม่แบบสายตะวันตกเป็นข้อความก้อนเดียว)
         }
 
         var lfOk = { Weekday: 0, Weekend: 0 };
