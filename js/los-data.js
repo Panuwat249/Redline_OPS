@@ -105,6 +105,13 @@
         return String(v || "").trim();
     }
 
+    // ฝั่ง: "UP+DOW N" / "UP+ DOWN" / "up + down" → "UP+DOWN"
+    function normSide(v) {
+        var s = String(v == null ? "" : v).trim();
+        var t = s.replace(/\s+/g, "").toUpperCase();
+        return /^(UP|DOWN)(\+(UP|DOWN))*$/.test(t) ? t : s;
+    }
+
     function num(v) {
         if (v === "" || v == null) return null;
         var n = parseFloat(String(v).replace(/,/g, ""));
@@ -120,6 +127,7 @@
                 var v = row[col];
                 if (col === "Month" || col === "FromMonth") v = normId(v);
                 else if (col === "Line") v = normLine(v);
+                else if (col === "FromSide" || col === "ToSide") v = normSide(v);
                 else if (NUMERIC[col]) v = num(v);
                 else v = v == null ? "" : String(v).replace(/\r\n/g, "\n");
                 out[col] = v;
@@ -283,6 +291,7 @@
         planFor: planFor,
         headerLabel: headerLabel,
         richCause: richCause,
-        normLine: normLine
+        normLine: normLine,
+        normSide: normSide
     };
 })();

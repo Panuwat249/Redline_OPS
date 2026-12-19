@@ -130,7 +130,7 @@
     }
 
     /* สาเหตุแบบมีรูปแบบ (ตัวหนา / ขีดเส้นใต้ / สีแดง) เหมือนต้นฉบับ */
-    function setCellRich(tc, text, red) {
+    function setCellRich(tc, text, red, pt) {
         var doc = tc.ownerDocument;
         var body = first(tc, "a", "txBody");
         var ps = kids(body, "a", "p");
@@ -151,13 +151,16 @@
                 rPr.setAttribute("b", s.b ? "1" : "0");
                 rPr.setAttribute("u", s.u ? "sng" : "none");
                 setFill(rPr, s.red ? red : "262626");
+                if (pt) rPr.setAttribute("sz", String(Math.round(pt * 100)));
                 r.appendChild(rPr);
                 var t = make(doc, "a", "t");
                 t.textContent = s.text;
                 r.appendChild(t);
                 p.appendChild(r);
             });
-            p.appendChild(cloneRPr(baseR, doc, "endParaRPr"));
+            var end = cloneRPr(baseR, doc, "endParaRPr");
+            if (pt) end.setAttribute("sz", String(Math.round(pt * 100)));
+            p.appendChild(end);
             body.appendChild(p);
         });
     }
@@ -358,7 +361,7 @@
             }
 
             if (spec.colors && spec.colors[si]) colorSeries(ser, spec.colors[si]);
-            if (s.labels) setPointLabels(ser, s.labels, s.vals.length, spec.labelFmt, spec.keepLabelLayout, s.labelPos);
+            if (s.labels) setPointLabels(ser, s.labels, s.vals.length, spec.labelFmt, spec.keepLabelLayout, s.labelPos, spec.labelText);
         });
 
         // แกน Y
@@ -407,7 +410,7 @@
     };
 
     /* ป้ายตัวเลขเฉพาะจุดที่ต้องการ (idxs) · จุดอื่นซ่อน · fmt = รูปแบบตัวเลข เช่น "0.00%" */
-    function setPointLabels(ser, idxs, n, fmt, keepLayout, posFn) {
+    function setPointLabels(ser, idxs, n, fmt, keepLayout, posFn, textOnly) {
         var dl = kids(ser, "c", "dLbls")[0];
         if (!dl) return;
         var doc = ser.ownerDocument;
@@ -435,19 +438,25 @@
                 var lay = keepLayout && shown && kids(shown, "c", "layout")[0];
                 if (lay) d.appendChild(lay.cloneNode(true));
                 if (fmt) { var f = el("numFmt", 0); f.removeAttribute("val"); f.setAttribute("formatCode", fmt); f.setAttribute("sourceLinked", "0"); d.appendChild(f); }
-                // พื้นหลังป้าย = สีเดียวกับเส้น/แท่ง · ตัวอักษรขาวหนา
+                // textOnly: ตัวเลขสีเดียวกับเส้น/แท่ง ไม่มีพื้นหลัง · ปกติ: พื้นหลังสีเส้น + ตัวอักษรขาวหนา
                 var fill = seriesFill(ser);
                 if (fill) {
                     var sp = make(doc, "c", "spPr");
-                    sp.appendChild(fill);
+                    sp.appendChild(textOnly ? make(doc, "a", "noFill") : fill.cloneNode(true));
                     var ln = make(doc, "a", "ln");
                     ln.appendChild(make(doc, "a", "noFill"));
                     sp.appendChild(ln);
                     d.appendChild(sp);
-                    d.appendChild(doc.importNode(new DOMParser().parseFromString(
+                    var txPr = doc.importNode(new DOMParser().parseFromString(
                         '<c:txPr xmlns:c="' + NS.c + '" xmlns:a="' + NS.a + '"><a:bodyPr wrap="none" lIns="38100" tIns="19050" rIns="38100" bIns="19050" anchor="ctr"><a:spAutoFit/></a:bodyPr><a:lstStyle/>' +
                         '<a:p><a:pPr><a:defRPr sz="1100" b="1"><a:solidFill><a:srgbClr val="FFFFFF"/></a:solidFill></a:defRPr></a:pPr><a:endParaRPr lang="th-TH"/></a:p></c:txPr>',
-                        "application/xml").documentElement, true));
+                        "application/xml").documentElement, true);
+                    if (textOnly) {
+                        var dr = first(txPr, "a", "defRPr");
+                        dr.setAttribute("sz", "1200");
+                        dr.replaceChild(fill, kids(dr, "a", "solidFill")[0]);
+                    }
+                    d.appendChild(txPr);
                 }
                 var p = posFn ? posFn(i) : pos;
                 if (p) d.appendChild(el("dLblPos", p));
@@ -534,32 +543,102 @@
     function lineName(l) { return l === "North" ? "สายเหนือ" : l === "West" ? "สายตะวันตก" : (l || "-"); }
     function round(v, d) { var f = Math.pow(10, d); return v == null ? null : Math.round(v * f) / f; }
 
-    /* ---------------- ประมาณความสูงแถวของตารางสาเหตุ ---------------- */
+    /* ---------------- ตารางสาเหตุ: ความกว้างคอลัมน์ / ความสูงแถว ---------------- */
 
-    var LINE_EMU = 197000;
-    var CHARS_PER_LINE = 58;
+    var INC_KEYS = ["Date", "Time", "Line", "FromStation", "FromSide", "To", "ToStation", "ToSide", "Cause", "Delayed", "Cancelled", "DelayMin"];
+    // ความกว้างคอลัมน์ (% ของความกว้างตาราง) วัดจากฟอนต์ Prompt:
+    // วันที่ "15 ส.ค. 26" / "UP+" "DOWN" / ตัวเลข อยู่บรรทัดเดียว · สาย = "สาย" + ชื่อสาย 2 บรรทัด · สาเหตุได้ที่เหลือ
+    var INC_COL = {
+        Date: 8.2, Time: 4.6, Line: 6.0, FromStation: 7.4, FromSide: 5.8, To: 3.0,
+        ToStation: 7.4, ToSide: 5.8, Delayed: 5.6, Cancelled: 5.6, DelayMin: 6.0
+    };
+    var INC_W = 11176000, INC_X = 508000;          // ตารางกว้างเท่ากรอบมนทุกหน้า
+    var EMU_PT = 12700, CELL_PAD_X = 2 * 45720, CELL_PAD_Y = 2 * 45720;
+    var BODY_PT = 12, HEAD_PT = 11, LINE_K = 1.22;
+    var LINE_SET = 1.2;   // ระยะบรรทัดแบบตายตัวในเซลล์ (pt) = 1.2 × ขนาดตัวอักษร → PowerPoint/LibreOffice สูงเท่ากัน // ระยะบรรทัดฟอนต์ Prompt ≈ 1.2 เท่าของขนาดตัวอักษร (เผื่อเล็กน้อย)
 
-    function causeLines(r) {
-        var lines = String(r.Cause || "").split("\n").reduce(function (a, l) {
-            return a + Math.max(1, Math.ceil(l.length / CHARS_PER_LINE));
+    // ความกว้างโดยประมาณ (หน่วย em) ของข้อความในฟอนต์ Prompt
+    function textEm(str) {
+        // ค่าวัดจริงจากฟอนต์ Prompt Regular (หน่วย em)
+        var w = 0;
+        for (var i = 0; i < str.length; i++) {
+            var c = str.charCodeAt(i);
+            if (c === 0x0E31 || (c >= 0x0E34 && c <= 0x0E3A) || (c >= 0x0E47 && c <= 0x0E4E)) continue;  // สระบน/ล่าง วรรณยุกต์
+            if (c === 0x0E40 || c === 0x0E30 || c === 0x0E32 || c === 0x0E42 || c === 0x0E43 || c === 0x0E44 || c === 0x0E33) w += 0.37;   // เ ะ า โ ใ ไ ำ
+            else if (c >= 0x0E00 && c <= 0x0E7F) w += 0.64;
+            else if (c === 32) w += 0.37;
+            else if (c === 87 || c === 77) w += 0.95;           // W M
+            else if (c >= 65 && c <= 90) w += 0.66;
+            else if (c >= 48 && c <= 57) w += 0.58;
+            else if (c >= 97 && c <= 122) w += 0.55;
+            else w += 0.36;
+        }
+        return w;
+    }
+    function incText(r, k) {
+        if (k === "Line") { var ln = lineName(r.Line); return /^สาย./.test(ln) ? "สาย\n" + ln.slice(3) : ln; }
+        if (k === "Delayed" || k === "Cancelled" || k === "DelayMin") return String(r[k] == null ? 0 : r[k]);
+        if (k === "FromSide" || k === "ToSide") {
+            var sd = LOSData.normSide ? LOSData.normSide(r[k]) : String(r[k] || "");
+            if (sd.indexOf("+") !== -1) return sd.replace(/\+/g, "+\n");   // UP+DOWN → "UP+" / "DOWN" ไม่ตัดกลางคำ
+        }
+        if (k === "Cause") return LOSData.richCause(r.Cause).map(function (segs) { return segs.map(function (x) { return x.text; }).join(""); }).join("\n");
+        return r[k] == null || r[k] === "" ? "-" : String(r[k]);
+    }
+    function linesIn(text, widthEmu, pt, bold) {
+        var usable = Math.max(widthEmu - CELL_PAD_X, 1);
+        return String(text).split("\n").reduce(function (a, l) {
+            var w = textEm(l) * pt * EMU_PT * (bold ? 1.08 : 1) * 1.05;
+            return a + Math.max(1, Math.ceil(w / usable));
         }, 0);
-        return Math.max(3, lines);
+    }
+    function lineH(pt) { return Math.round(pt * LINE_K * EMU_PT); }
+
+    function incWidths() {
+        var w = {}, used = 0;
+        INC_KEYS.forEach(function (k) { if (k !== "Cause") { w[k] = Math.round(INC_W * INC_COL[k] / 100); used += w[k]; } });
+        w.Cause = INC_W - used;
+        return w;
+    }
+    function incRowH(r, widths, causePt) {
+        var h = 2 * lineH(BODY_PT);
+        INC_KEYS.forEach(function (k) {
+            var pt = k === "Cause" ? causePt : BODY_PT;
+            h = Math.max(h, linesIn(incText(r, k), widths[k], pt, false) * lineH(pt));
+        });
+        return h + CELL_PAD_Y;
+    }
+    // สาเหตุที่ยาวมากจนล้นหน้า → ลดขนาดตัวอักษรเฉพาะช่องสาเหตุของแถวนั้น (ไม่ต่ำกว่า 9pt)
+    function incFit(r, widths, cap) {
+        var sizes = [11.5, 11, 10.5, 10, 9.5, 9], h = 0;   // 11.5pt = ขนาดเดิมของแม่แบบ
+        for (var i = 0; i < sizes.length; i++) {
+            h = incRowH(r, widths, sizes[i]);
+            if (h <= cap) return { pt: sizes[i], h: h };
+        }
+        return { pt: 9, h: Math.min(h, cap) };
+    }
+    function incHeadH(labels, widths) {
+        var lines = 1;
+        INC_KEYS.forEach(function (k) { lines = Math.max(lines, linesIn(labels[k] || "", widths[k], HEAD_PT, false)); });
+        return Math.min(lines, 3) * lineH(HEAD_PT) + CELL_PAD_Y;
     }
 
-    function paginate(rows, capFirst, capLast) {
-        // แบ่งหน้าตามจำนวนบรรทัด: หน้าสุดท้ายมีแถวรวม จึงจุได้น้อยกว่า
+    // แบ่งหน้าตามความสูงแถวที่คำนวณได้: หน้าสุดท้ายมีแถวรวม จึงจุได้ไม่เท่าหน้าต่อ
+    function paginate(rows, heightOf, capCont, capLast) {
         var pages = [];
         var cur = [], used = 0;
         rows.forEach(function (r) {
-            var l = causeLines(r);
-            if (cur.length && used + l > capFirst) { pages.push(cur); cur = []; used = 0; }
+            var h = heightOf(r);
+            if (cur.length && used + h > capCont) { pages.push(cur); cur = []; used = 0; }
             cur.push(r);
-            used += l;
+            used += h;
         });
         if (cur.length || !pages.length) pages.push(cur);
         var last = pages[pages.length - 1];
-        var lastLines = last.reduce(function (a, r) { return a + causeLines(r); }, 0);
-        if (last.length > 1 && lastLines > capLast) pages.push([last.pop()]);
+        var moved = [];
+        var lastH = function () { return last.reduce(function (a, r) { return a + heightOf(r); }, 0); };
+        while (last.length > 1 && lastH() > capLast) moved.unshift(last.pop());
+        if (moved.length) pages.push(moved);
         return pages;
     }
 
@@ -577,7 +656,8 @@
     function shapeXfrm(doc, name) {
         var sh = shapes(doc, name)[0];
         if (!sh) return null;
-        return { off: first(sh, "a", "off"), ext: first(sh, "a", "ext") };
+        var xf = first(sh, "a", "xfrm");   // ระวัง: a:ext ตัวแรกของรูปอาจเป็น extLst ไม่ใช่ขนาด
+        return xf ? { off: kids(xf, "a", "off")[0], ext: kids(xf, "a", "ext")[0] } : null;
     }
 
     function tableOf(doc) { return first(doc, "a", "tbl"); }
@@ -736,9 +816,19 @@
 
         /* ---- สไลด์ 16-17 : สาเหตุความล่าช้า / ยกเลิก ---- */
         var inc = LOSData.forMonth(model.incidents, month);
-        var capCont = Math.floor((4815840 - 564174 - 260388) / LINE_EMU);
-        var capLast = Math.floor((4711700 - 665554 - 448985) / LINE_EMU);
-        var pages = paginate(inc, capCont, capLast);
+        var incLabels = {};
+        INC_KEYS.forEach(function (k) { incLabels[k] = LOSData.headerLabel(model, "inc", k); });
+        var incList = inc.length ? inc : [{ Date: "-", Time: "-", Line: "-", FromStation: "-", FromSide: "-", To: "-", ToStation: "-", ToSide: "-", Cause: "ไม่มีเหตุการณ์ล่าช้าหรือยกเลิกเที่ยววิ่ง", Delayed: 0, Cancelled: 0, DelayMin: 0 }];
+        var incW = incWidths();
+        var incHead = incHeadH(incLabels, incW);
+        var INC_TAIL = 300000, INC_TOTAL = 448985;
+        var capCont = (6400800 - 1587500) - incHead - INC_TAIL;
+        var capLast = (6388100 - 1676400) - incHead - INC_TOTAL;
+        var incFitMap = new Map();
+        incList.forEach(function (r) { incFitMap.set(r, incFit(r, incW, Math.min(capCont, capLast))); });
+        var incH = function (r) { return incFitMap.get(r).h; };
+        var incPt = function (r) { return incFitMap.get(r).pt; };
+        var pages = paginate(incList, incH, capCont, capLast);
         // หน้าต่อ (มี "(ต่อ)") ใช้แม่แบบสไลด์ 16 · หน้าสุดท้าย (มีแถวรวม) ใช้สไลด์ 17
         var pageSlides = [];
         var after = 16;
@@ -758,7 +848,7 @@
         for (var pj = 0; pj < pages.length; pj++) {
             var dIn = await deck.doc(deck.slidePath(pageSlides[pj]));
             setTitleRange(dIn, rangeMonth);
-            fillIncidentTable(dIn, pages[pj], pj === pages.length - 1, inc, model, hot);
+            fillIncidentTable(dIn, pages[pj], pj === pages.length - 1, inc, incLabels, incW, incHead, incH, incPt, hot);
         }
 
         /* ---- สไลด์ 18-27 : Line Load / Load Factor ---- */
@@ -780,6 +870,7 @@
                 ],
                 colors: [colors.total, colors.north],
                 keepLabelLayout: true,
+                labelText: true,
                 labelFmt: "#,##0"
             });
             var dl = await deck.doc(deck.slidePath(slideN));
@@ -874,41 +965,109 @@
         }
     }
 
-    function fillIncidentTable(doc, rows, isLast, allRows, model, hot) {
+    function fillIncidentTable(doc, rows, isLast, allRows, labels, widths, headH, heightOf, ptOf, hot) {
         var tbl = tableOf(doc);
         var trs = kids(tbl, "a", "tr");
-        var keys = ["Date", "Time", "Line", "FromStation", "FromSide", "To", "ToStation", "ToSide", "Cause", "Delayed", "Cancelled", "DelayMin"];
-        cells(trs[0]).forEach(function (tc, i) { if (keys[i]) setCellText(tc, LOSData.headerLabel(model, "inc", keys[i])); });
+        cells(trs[0]).forEach(function (tc, i) {
+            if (!INC_KEYS[i]) return;
+            setCellText(tc, labels[INC_KEYS[i]]);
+            all(tc, "a", "rPr").concat(all(tc, "a", "endParaRPr")).forEach(function (r) { r.setAttribute("sz", String(HEAD_PT * 100)); });
+        });
+
+        // ความกว้างคอลัมน์ใหม่ (ทุกหน้าเท่ากัน)
+        var grid = first(tbl, "a", "tblGrid");
+        kids(grid, "a", "gridCol").forEach(function (g, i) { g.setAttribute("w", String(widths[INC_KEYS[i]])); });
 
         var proto = trs[1];
         var tail = trs[2];
-        var avail = Number(proto.getAttribute("h"));
         tbl.removeChild(proto);
-        var list = rows.length ? rows : [{ Date: "-", Time: "-", Line: "-", FromStation: "-", FromSide: "-", To: "-", ToStation: "-", ToSide: "-", Cause: "ไม่มีเหตุการณ์ล่าช้าหรือยกเลิกเที่ยววิ่ง", Delayed: 0, Cancelled: 0, DelayMin: 0 }];
-        var totalLines = list.reduce(function (a, r) { return a + causeLines(r); }, 0);
 
-        list.forEach(function (r) {
+        // พื้นที่ทั้งหมดของหน้า (จากแม่แบบ) แล้วขยายแถวให้เต็มตามสัดส่วน — แถวสูงพอสำหรับข้อความเสมอ
+        var frame = shapeXfrm(doc, "Table Round Frame");
+        var y0 = Number(frame.off.getAttribute("y"));
+        var bottom = isLast ? 6388100 : 6400800;
+        var tailH = isLast ? 448985 : 300000;
+        var need = rows.map(heightOf);
+        var sumNeed = need.reduce(function (a, b) { return a + b; }, 0);
+        var room = bottom - y0 - headH - tailH;
+        var k = sumNeed > 0 && room > sumNeed ? room / sumNeed : 1;
+
+        trs[0].setAttribute("h", String(headH));
+        tail.setAttribute("h", String(tailH));
+        rows.forEach(function (r, ri) {
             var row = proto.cloneNode(true);
-            var lines = causeLines(r);
-            row.setAttribute("h", String(Math.max(Math.round(avail * lines / totalLines), lines * LINE_EMU)));
+            row.setAttribute("h", String(Math.round(need[ri] * k)));
             var tcs = cells(row);
-            keys.forEach(function (k, i) {
-                if (k === "Cause") setCellRich(tcs[i], r.Cause, hot);
-                else if (k === "Line") setCellText(tcs[i], lineName(r.Line));
-                else if (k === "Delayed" || k === "Cancelled" || k === "DelayMin") setCellText(tcs[i], String(r[k] == null ? 0 : r[k]));
-                else setCellText(tcs[i], r[k] == null || r[k] === "" ? "-" : r[k]);
+            INC_KEYS.forEach(function (key, i) {
+                if (key === "Cause") setCellRich(tcs[i], r.Cause, hot, ptOf(r));
+                else setCellText(tcs[i], incText(r, key));
             });
             tbl.insertBefore(row, tail);
         });
 
         if (isLast) {
-            var sum = function (k) { return allRows.reduce(function (a, r) { return a + (Number(r[k]) || 0); }, 0); };
+            var sum = function (key) { return allRows.reduce(function (a, r) { return a + (Number(r[key]) || 0); }, 0); };
             var tc = cells(tail);
             setCellText(tc[9], String(sum("Delayed")));
             setCellText(tc[10], String(sum("Cancelled")));
             setCellText(tc[11], String(sum("DelayMin")));
         }
-        fitTable(doc, tbl);
+        kids(tbl, "a", "tr").forEach(fixLineSpacing);
+        alignTableFrame(doc, tbl, headH);
+    }
+
+    function fixLineSpacing(tr) {
+        all(tr, "a", "p").forEach(function (p) {
+            var r = all(p, "a", "rPr")[0] || all(p, "a", "endParaRPr")[0];
+            var sz = r && Number(r.getAttribute("sz")) || 1200;
+            var pPr = kids(p, "a", "pPr")[0];
+            if (!pPr) { pPr = make(p.ownerDocument, "a", "pPr"); p.insertBefore(pPr, p.firstChild); }
+            kids(pPr, "a", "lnSpc").forEach(function (x) { pPr.removeChild(x); });
+            var ls = make(p.ownerDocument, "a", "lnSpc"), sp = make(p.ownerDocument, "a", "spcPts");
+            sp.setAttribute("val", String(Math.round(sz * LINE_SET)));
+            ls.appendChild(sp);
+            pPr.insertBefore(ls, pPr.firstChild);
+        });
+    }
+
+    /* ตาราง + กรอบมน + พื้นแดงหัวตาราง ให้ตรงกันพอดี (ไม่ให้พื้นแดงด้านหลังโผล่เป็นขอบหนา) */
+    function alignTableFrame(doc, tbl, headH) {
+        var trs = kids(tbl, "a", "tr");
+        var H = trs.reduce(function (a, t) { return a + Number(t.getAttribute("h")); }, 0);
+        var frame = shapeXfrm(doc, "Table Round Frame");
+        var y0 = Number(frame.off.getAttribute("y"));
+        var set = function (x, y, cy) {
+            if (!x) return;
+            x.off.setAttribute("x", String(INC_X)); x.off.setAttribute("y", String(y));
+            x.ext.setAttribute("cx", String(INC_W)); x.ext.setAttribute("cy", String(cy));
+        };
+        var radius = Math.round(0.02639 * Math.min(INC_W, H));
+        set(frame, y0, H);
+        var fsp = shapes(doc, "Table Round Frame")[0];
+        setRoundAdj(fsp, 2639);
+        // พื้นแดงด้านหลัง = เฉพาะหัวตาราง (ลงไปใต้หัวเล็กน้อย ซึ่งแถวแรกสีขาวทับอยู่) มุมบนมนเท่ากรอบ
+        var bgH = headH + 2 * radius;
+        set(shapeXfrm(doc, "Table Round Bg"), y0, bgH);
+        setRoundAdj(shapes(doc, "Table Round Bg")[0], Math.round(radius / Math.min(INC_W, bgH) * 100000));
+        var tot = shapeXfrm(doc, "Table Round Total");
+        if (tot) {
+            var lastH = Number(trs[trs.length - 1].getAttribute("h"));
+            set(tot, y0 + H - lastH, lastH);
+            setRoundAdj(shapes(doc, "Table Round Total")[0], Math.round(radius / Math.min(INC_W, lastH) * 100000));
+        }
+        var gf = tbl.parentNode.parentNode.parentNode;   // a:tbl → a:graphicData → a:graphic → p:graphicFrame
+        var gx = first(gf, "p", "xfrm");
+        if (gx) {
+            first(gx, "a", "off").setAttribute("x", String(INC_X));
+            first(gx, "a", "off").setAttribute("y", String(y0));
+            first(gx, "a", "ext").setAttribute("cx", String(INC_W));
+            first(gx, "a", "ext").setAttribute("cy", String(H));
+        }
+    }
+    function setRoundAdj(sp, val) {
+        if (!sp) return;
+        var gd = all(sp, "a", "gd").filter(function (g) { return g.getAttribute("name") === "adj"; })[0];
+        if (gd) gd.setAttribute("fmla", "val " + Math.max(0, Math.min(50000, val)));
     }
 
     window.LOSPPT = { build: build };
