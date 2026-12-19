@@ -1317,14 +1317,22 @@
         var catW = plotW / Math.max(1, segs.length);
         var bw = cardOpt("llCard", "barW", settings.barW) || Math.round(Math.min(56, Math.max(24, catW * 0.3)));
         var catPct = Math.min(0.86, (2 * bw + 6) / catW);
+        // ตัวเลข 2 แท่งกว้างเกินช่อง (ชนกัน) และผู้ใช้ยังไม่ได้เลือกการวางเอง → วางตัวเลขแนวตั้งให้อัตโนมัติ
+        var longest = 0;
+        segs.forEach(function (sg) { [sg.down, sg.up].forEach(function (v) { if (v != null) longest = Math.max(longest, fmt(v, Number(cardOpt(C, "dec", 0))).length); }); });
+        var narrow = 2 * (longest * lbl.cfg.font.size * 0.62) + 8 > catW * 0.92;
+        if (lbl.cfg.display && cardCfg(C).lblRot == null && narrow) {
+            lbl.cfg.rotation = -90;
+            lbl.pad = Math.round(lbl.cfg.font.size * 4.5 + 6);
+        }
         var llBar = { borderRadius: 5, barPercentage: 0.94, categoryPercentage: catPct, maxBarThickness: bw + 6 };
         charts.ll = new Chart($("#llChart"), {
             type: "bar",
             data: {
                 labels: segs.map(function (s) { return s.label; }),
                 datasets: [
-                    Object.assign({ label: T(C, "s_down", "Down (เข้าเมือง)").replace(/\)$/, monthly || !info.DownTime ? ")" : " " + info.DownTime + ")"), data: segs.map(function (s) { return s.down; }), backgroundColor: cssVar("--c-total", "llCard") }, llBar),
-                    Object.assign({ label: T(C, "s_up", "Up (ออกเมือง)").replace(/\)$/, monthly || !info.UpTime ? ")" : " " + info.UpTime + ")"), data: segs.map(function (s) { return s.up; }), backgroundColor: cssVar("--c-north", "llCard") }, llBar)
+                    Object.assign({ label: T(C, "s_down", "Down (เข้าเมือง)").replace(/\)$/, monthly || !info.DownTime ? ")" : " " + String(info.DownTime).replace(/\s*-\s*/, " – ") + " น.)"), data: segs.map(function (s) { return s.down; }), backgroundColor: cssVar("--c-total", "llCard") }, llBar),
+                    Object.assign({ label: T(C, "s_up", "Up (ออกเมือง)").replace(/\)$/, monthly || !info.UpTime ? ")" : " " + String(info.UpTime).replace(/\s*-\s*/, " – ") + " น.)"), data: segs.map(function (s) { return s.up; }), backgroundColor: cssVar("--c-north", "llCard") }, llBar)
                 ]
             },
             plugins: window.ChartDataLabels ? [window.ChartDataLabels] : [],
@@ -1337,8 +1345,8 @@
                     datalabels: lbl.cfg
                 },
                 scales: {
-                    x: { grid: { display: false }, ticks: { color: ax.tick, font: { family: "Sarabun", size: fonts.tick - 0.5 }, maxRotation: 0, autoSkip: false } },
-                    y: { beginAtZero: true, grid: { color: ax.grid }, ticks: { color: ax.tick, font: { size: fonts.tick } }, title: { display: true, text: monthly ? T(C, "yM", "ผู้โดยสารสะสมทั้งเดือน (คน)") : T(C, "y", "ผู้โดยสาร (คน/ชม.)"), color: ax.tick, font: { size: fonts.tick } } }
+                    x: { grid: { display: false }, ticks: { color: ax.tick, font: { family: "Sarabun", size: fonts.tick - 0.5 }, maxRotation: catW < 80 ? 45 : 0, autoSkip: false } },
+                    y: { beginAtZero: true, grid: { color: ax.grid }, ticks: { color: ax.tick, font: { size: fonts.tick } }, title: { display: true, text: monthly ? T(C, "yM", "ผู้โดยสารสะสมทั้งเดือน (คน)") : T(C, "y", "ผู้โดยสาร (คน)"), color: ax.tick, font: { size: fonts.tick } } }
                 }
             }
         });
@@ -1352,12 +1360,15 @@
         var d = maxOf("down"), u = maxOf("up");
         var box = function (title, m, time) {
             if (!m) return "";
-            return '<div class="ll-box"><small>' + title + " · " + esc(time || "") + "</small><b>" + (cap ? fmt(m.v / cap * 100, 2) + "%" : fmt(m.v)) + "</b><span>" + fmt(m.v) + " คน · ช่วง " + esc(m.at) + "</span></div>";
+            // หัวข้อ 1 บรรทัด + ช่วงเวลาเป็นป้ายแยก (ไม่ให้ข้อความตกบรรทัดกลางช่วงเวลา)
+            return '<div class="ll-box"><small>' + esc(title) + "</small>" +
+                (time ? '<em class="ll-time"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>' + esc(String(time).replace(/\s*-\s*/, " – ")) + " น.</em>" : "") +
+                "<b>" + (cap ? fmt(m.v / cap * 100, 2) + "%" : fmt(m.v)) + "</b><span>" + fmt(m.v) + ' คน <i class="nw">· ช่วง ' + esc(m.at) + "</i></span></div>";
         };
         if (monthly) {
             var pc = function (v) { return v == null ? "–" : fmt(v * 100, 2) + "%"; };
             var mbox = function (title, m) {
-                return m ? '<div class="ll-box"><small>' + title + "</small><b>" + fmt(m.v) + "</b><span>คน/เดือน · ช่วง " + esc(m.at) + "</span></div>" : "";
+                return m ? '<div class="ll-box"><small>' + esc(title) + "</small><b>" + fmt(m.v) + "</b><span>คน/เดือน <i class=\"nw\">· ช่วง " + esc(m.at) + "</i></span></div>" : "";
             };
             $("#llSide").innerHTML =
                 '<div class="ll-box dark"><small>' + (info.LoadUp != null || info.LoadDown != null ? "Line Load (สรุปทั้งเดือน)" : "ผู้โดยสารสะสมทั้งเดือน") + "</small><b>" +
@@ -1857,6 +1868,8 @@
                 if (n === Number(card.dataset.sizeDefault)) delete settings.sizes[card.dataset.size];
                 else settings.sizes[card.dataset.size] = n;
                 saveSettings();
+                // ขนาดการ์ดเปลี่ยน → วาดกราฟใหม่ให้ตัวเลข/ความกว้างแท่งเหมาะกับพื้นที่
+                if (card.querySelector("canvas")) redrawCharts();
             }
         });
 

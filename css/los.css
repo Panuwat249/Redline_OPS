@@ -396,11 +396,21 @@ svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; 
 
 /* ---------- Line Load ---------- */
 
-.ll-body { display: grid; grid-template-columns: minmax(0, 1fr) 240px; gap: 16px; align-items: center; }
+.ll-body { display: grid; grid-template-columns: minmax(0, 1fr) 250px; gap: 16px; align-items: center; }
 .ll-side { display: grid; gap: 12px; }
+/* การ์ดขนาด ½ / ⅔: กราฟเต็มความกว้าง กล่องสรุปเรียงแถวด้านล่าง */
+.s6 .ll-body, .s8 .ll-body { grid-template-columns: minmax(0, 1fr); }
+.s6 .ll-side, .s8 .ll-side { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .ll-box { border-radius: 20px; padding: 14px 18px; background: var(--red-50); }
 .ll-box.dark { background: var(--c-th); color: #ffffff; }
-.ll-box small { display: block; font-size: 13px; opacity: 0.85; }
+.ll-box small { display: block; font-size: 13px; opacity: 0.85; line-height: 1.35; text-wrap: balance; }
+.ll-time {
+    display: inline-flex; align-items: center; gap: 4px; margin-top: 5px; padding: 1px 9px 1px 6px;
+    border-radius: 999px; background: rgba(167, 13, 13, 0.1); color: var(--c-th);
+    font-style: normal; font-size: 12px; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums;
+}
+.ll-time svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 2.2; }
+:root[data-theme="dark"] .ll-time { background: rgba(255, 255, 255, 0.1); color: #ff9aa8; }
 .ll-box b { display: block; font-size: var(--llb-fs, 30px); line-height: 1.15; font-variant-numeric: tabular-nums; }
 .ll-box span { font-size: 13px; opacity: 0.85; }
 
@@ -444,7 +454,8 @@ svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; 
     .hero-actions { justify-content: flex-start; }
     .month-strip { grid-template-columns: repeat(6, minmax(0, 1fr)); }
     .ll-body { grid-template-columns: 1fr; }
-    .ll-side { grid-template-columns: 1fr 1fr; }
+    .ll-side, .s6 .ll-side, .s8 .ll-side { grid-template-columns: 1fr 1fr; }
+    .ll-side .ll-box.dark { grid-column: 1 / -1; }
     .topbar { flex-wrap: wrap; }
     .topbar-actions { width: 100%; justify-content: space-between; }
 }
@@ -572,3 +583,22 @@ body.site-mini-on .period-bar { top: calc(var(--site-mini-h, 64px) + 8px); }
 .card-pop .cp-picks { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 8px; margin-top: 6px; font-size: 12px; }
 .card-pop .cp-picks .cp-hint { grid-column: 1 / -1; }
 .card-pop .cp-picks label { display: flex; align-items: center; gap: 5px; cursor: pointer; }
+.ll-box .nw { font-style: normal; white-space: nowrap; }
+
+/* ---- การ์ดระดับการให้บริการ: ปรับตามความกว้างของการ์ดเอง (½ / ⅔ / จอเล็ก) ---- */
+#kpiCard { container-type: inline-size; container-name: kpi; }
+.tile b { overflow-wrap: normal; white-space: nowrap; }
+.tile .badge { white-space: nowrap; }
+@container kpi (max-width: 900px) {
+    .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .kpi-lbl { grid-column: 1 / -1; padding: 6px 4px 0; }
+    .tile b { font-size: min(var(--tile-fs, 30px), 5.4cqi); }
+}
+@container kpi (max-width: 620px) {
+    .tile { padding: 8px 10px; }
+    .tile .badge { float: none; display: table; margin: 3px 0 2px; }
+    .tile b { font-size: min(var(--tile-fs, 30px), 6.6cqi); }
+    .dist { grid-template-columns: 1fr; }
+    .dist .r { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .dist .r b { font-size: min(var(--dist-fs, 22px), 4.6cqi); }
+}
