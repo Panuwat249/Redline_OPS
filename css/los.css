@@ -627,3 +627,9 @@ body.site-mini-on .period-bar { top: calc(var(--site-mini-h, 64px) + 8px); }
 .rt-menu kbd { font: 11px/1 system-ui, sans-serif; color: #9a8689; }
 .rt-menu .rt-lbl { padding: 8px 10px 4px; font-size: 12px; color: #8a6b6e; border-top: 1px solid #f1e4e5; margin-top: 4px; }
 .rt-menu .rt-row { display: flex; flex-wrap: wrap; gap: 6px; padding: 4px 10px 8px; border-bottom: 1px solid #f1e4e5; margin-bottom: 4px; }
+.ppt td.rich .ln { display: block; min-height: 0.6em; }
+.ppt td.rich .r { color: var(--c-hot); }
+.ppt td.rich .b { font-weight: 800; }
+.ppt td.rich .u { text-decoration: underline; }
+.ppt td.rich .i { font-style: italic; }
+.ppt td.rich[contenteditable="true"] div { min-height: 1.2em; }

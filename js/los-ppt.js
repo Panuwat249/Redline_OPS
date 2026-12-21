@@ -130,7 +130,7 @@
     }
 
     /* สาเหตุแบบมีรูปแบบ (ตัวหนา / ขีดเส้นใต้ / สีแดง) เหมือนต้นฉบับ */
-    function setCellRich(tc, text, red, pt) {
+    function setCellRich(tc, text, red, pt, keepColor) {
         var doc = tc.ownerDocument;
         var body = first(tc, "a", "txBody");
         var ps = kids(body, "a", "p");
@@ -151,7 +151,7 @@
                 rPr.setAttribute("b", s.b ? "1" : "0");
                 rPr.setAttribute("u", s.u ? "sng" : "none");
                 rPr.setAttribute("i", s.i ? "1" : "0");
-                setFill(rPr, s.color || (s.red ? red : "262626"));
+                if (s.color || s.red || !keepColor) setFill(rPr, s.color || (s.red ? red : "262626"));
                 if (pt) rPr.setAttribute("sz", String(Math.round(pt * 100)));
                 r.appendChild(rPr);
                 var t = make(doc, "a", "t");
@@ -807,8 +807,8 @@
                 var row = proto.cloneNode(true);
                 row.setAttribute("h", String(h));
                 setCellText(cells(row)[0], r.Date);
-                setCellText(cells(row)[1], r.Plan);
-                setCellText(cells(row)[2], r.Cause);
+                setCellRich(cells(row)[1], r.Plan, hot, null, true);
+                setCellRich(cells(row)[2], r.Cause, hot, null, true);
                 tbl.insertBefore(row, total);
             });
             setCellText(cells(total)[1], chg.length + " ครั้ง");

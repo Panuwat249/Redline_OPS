@@ -1053,6 +1053,12 @@
         return "<th" + (attrs || "") + ' data-h="' + key + '"' + (editing ? ' contenteditable="true" spellcheck="false"' : "") + ">" + esc(hdr(table, key)) + "</th>";
     }
 
+    // ข้อความจัดรูปแบบได้ (ตัวหนา / สี ฯลฯ) – แก้ที่หน้าจัดการข้อมูล
+    function richCell(obj, key, editing) {
+        if (editing) return '<td class="rich" data-k="' + key + '" contenteditable="true" spellcheck="false">' + LOSRich.editHTML(obj[key]) + "</td>";
+        return '<td class="rich" data-k="' + key + '">' + causeHTML(obj[key]) + "</td>";
+    }
+
     function editCell(obj, key, editing, cls) {
         var v = obj[key] == null ? "" : obj[key];
         return '<td class="' + (cls || "") + '" data-k="' + key + '"' + (editing ? ' contenteditable="true" spellcheck="false"' : "") + ">" + esc(v) + "</td>";
@@ -1077,14 +1083,14 @@
             html += '<tr class="empty"><td colspan="' + (ed ? 4 : 3) + '">ไม่มีการเปลี่ยนตารางเดินรถหรือแผนเดินรถในเดือนนี้</td></tr>';
         }
         rows.forEach(function (r, i) {
-            html += '<tr data-row="' + i + '">' + editCell(r, "Date", ed) + editCell(r, "Plan", ed) + editCell(r, "Cause", ed) + (ed ? actCell("chg", i) : "") + "</tr>";
+            html += '<tr data-row="' + i + '">' + editCell(r, "Date", ed) + richCell(r, "Plan", ed) + richCell(r, "Cause", ed) + (ed ? actCell("chg", i) : "") + "</tr>";
         });
         html += '<tr class="sum"><td>รวม</td><td colspan="2" class="hot">' + rows.length + " ครั้ง</td>" + (ed ? "<td class=\"act\"></td>" : "") + "</tr></tbody>";
         t.innerHTML = html;
         $("#chgNote").textContent = T("chgCard", "sub", "เดือน" + M.full(state.month) + " · ตั้งแต่วันที่ 1 – " + M.lastDay(state.month) + " " + M.abbr(state.month));
         $('[data-add="chg"]').hidden = !ed;
-        $('[data-edit="chg"]').textContent = ed ? "✓ เสร็จสิ้น" : "แก้ไข";
-        $('[data-edit="chg"]').classList.toggle("is-on", ed);
+        var ebchg = $('[data-edit="chg"]');   // หน้า LOS แสดงอย่างเดียว · แก้ไขที่หน้าจัดการข้อมูล
+        if (ebchg) { ebchg.textContent = ed ? "✓ เสร็จสิ้น" : "แก้ไข"; ebchg.classList.toggle("is-on", ed); }
     }
 
     /* =========================================================
@@ -1210,8 +1216,8 @@
         var totC = all.reduce(function (a, r) { return a + (r.Cancelled || 0); }, 0);
         $("#incNote").textContent = T("incCard", "sub", "เดือน" + M.full(state.month) + " · " + all.length + " เหตุการณ์ · ยกเลิกรวม " + fmt(totC) + " เที่ยว");
         $('[data-add="inc"]').hidden = !ed;
-        $('[data-edit="inc"]').textContent = ed ? "✓ เสร็จสิ้น" : "แก้ไข";
-        $('[data-edit="inc"]').classList.toggle("is-on", ed);
+        var ebinc = $('[data-edit="inc"]');   // หน้า LOS แสดงอย่างเดียว · แก้ไขที่หน้าจัดการข้อมูล
+        if (ebinc) { ebinc.textContent = ed ? "✓ เสร็จสิ้น" : "แก้ไข"; ebinc.classList.toggle("is-on", ed); }
     }
 
     /* ---------------- แถบแก้ไข / ฉบับร่าง ---------------- */
@@ -1633,7 +1639,7 @@
             obj[k] = isNaN(n) ? 0 : n;
         } else if (k === "Line") {
             obj[k] = D.normLine(text);
-        } else if (k === "Cause" && kind === "inc") {
+        } else if (cell.classList.contains("cause") || cell.classList.contains("rich")) {
             obj[k] = LOSRich.fromCell(cell);
         } else {
             obj[k] = text;

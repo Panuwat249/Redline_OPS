@@ -562,6 +562,9 @@
     function admCell(k, v, cls) {
         return '<td class="' + (cls || "") + '" data-k="' + k + '" contenteditable="true" spellcheck="false">' + esc(v == null ? "" : v) + "</td>";
     }
+    function admRich(k, v) {
+        return '<td class="rich" data-k="' + k + '" contenteditable="true" spellcheck="false">' + LOSRich.editHTML(v) + "</td>";
+    }
     function admAct(kind, i, extra) {
         return '<td class="act"><div class="row-act">' +
             '<button type="button" data-adm-act="up" data-kind="' + kind + '" data-i="' + i + '" title="เลื่อนขึ้น">↑</button>' +
@@ -595,7 +598,7 @@
         var ch = "<thead><tr>" + h("chg", "Date") + h("chg", "Plan") + h("chg", "Cause") + '<th class="act"></th></tr></thead><tbody>';
         if (!chg.length) ch += '<tr class="empty"><td colspan="4">ไม่มีการเปลี่ยนตารางเดินรถหรือแผนเดินรถในเดือนนี้</td></tr>';
         chg.forEach(function (r, i) {
-            ch += '<tr data-row="' + i + '">' + admCell("Date", r.Date) + admCell("Plan", r.Plan) + admCell("Cause", r.Cause) + admAct("chg", i) + "</tr>";
+            ch += '<tr data-row="' + i + '">' + admCell("Date", r.Date) + admRich("Plan", r.Plan) + admRich("Cause", r.Cause) + admAct("chg", i) + "</tr>";
         });
         $("#admChgTable").innerHTML = ch + "</tbody>";
 
@@ -626,7 +629,7 @@
                 if (!obj) return;
                 var k = cell.dataset.k;
                 var text = cell.innerText.replace(/\u00a0/g, " ").replace(/\n$/, "");
-                if (kind === "inc" && k === "Cause") obj.Cause = LOSRich.fromCell(cell);
+                if (cell.classList.contains("cause") || cell.classList.contains("rich")) obj[k] = LOSRich.fromCell(cell);
                 else if (NUM_COLS[k]) { var n = parseFloat(text.replace(/[^\d.\-]/g, "")); obj[k] = isNaN(n) ? 0 : n; admSums(); }
                 else if (k === "Line") obj.Line = D.normLine(text);
                 else if (k === "FromSide" || k === "ToSide") obj[k] = D.normSide ? D.normSide(text) : text;

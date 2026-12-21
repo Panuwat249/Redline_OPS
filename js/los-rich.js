@@ -6,7 +6,7 @@
 (function () {
     "use strict";
     var D = window.LOSData;
-    var CELL_SEL = 'td.cause[contenteditable="true"]';
+    var CELL_SEL = 'td.cause[contenteditable="true"], td.rich[contenteditable="true"]';
     function $(s) { return document.querySelector(s); }
     function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
 
